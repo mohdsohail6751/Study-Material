@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP ABAP S/4HANA Interview</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#5b6478;--accent:#0a6ed1;--accent-soft:#e6f0fb;--border:#dde2ec;--code:#f1f3f8}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b1f29;--text:#e6e9ef;--muted:#9aa3b5;--accent:#4ea1f0;--accent-soft:#1e2c3d;--border:#2b3140;--code:#232836}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+header{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:20px}
+h1{margin:0 0 6px;font-size:1.6rem}
+header p{margin:4px 0;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:.9rem;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+nav a{font-size:.85rem;text-decoration:none;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:20px}
+section{margin-bottom:28px}
+h2{font-size:1.2rem;border-left:4px solid var(--accent);padding-left:10px;margin:0 0 12px}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary .q{color:var(--accent);flex:none}
+details[open] summary{border-bottom:1px solid var(--border)}
+.ans{padding:10px 16px 12px 16px}
+.ans ul{margin:4px 0;padding-left:22px}
+.ans li{margin:3px 0}
+.hr{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:.88em}
+pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;font-size:.85rem;margin:8px 0}
+.tip{background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin-top:8px;font-size:.92rem}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Mock Interview: SAP ABAP Developer (S/4HANA)</h1>
+  <p><b>Interviewer:</b> HR / Technical Panel &nbsp;|&nbsp; <b>Role:</b> SAP ABAP Consultant – S/4HANA</p>
+  <p>Har question par click karo answer dekhne ke liye. Pehle khud answer socho, phir check karo.</p>
+  <div class="toolbar">
+    <button onclick="toggleAll(true)">Show all answers</button>
+    <button class="ghost" onclick="toggleAll(false)">Hide all answers</button>
+  </div>
+</header>
+
+<nav>
+  <a href="#s1">1. HR Intro</a><a href="#s2">2. ABAP Basics</a><a href="#s3">3. Data Dictionary</a>
+  <a href="#s4">4. Modularization</a><a href="#s5">5. Reports &amp; ALV</a><a href="#s6">6. OO ABAP</a>
+  <a href="#s7">7. Enhancements</a><a href="#s8">8. Forms</a><a href="#s9">9. Interfaces</a>
+  <a href="#s10">10. S/4HANA Core</a><a href="#s11">11. CDS / AMDP / RAP</a><a href="#s12">12. Performance</a>
+  <a href="#s13">13. Scenarios</a><a href="#s14">14. Dialog &amp; Advanced ABAP</a><a href="#s15">15. DDIC Advanced</a>
+  <a href="#s16">16. OO Advanced &amp; Unit Test</a><a href="#s17">17. More Enhancements</a><a href="#s18">18. Workflow</a>
+  <a href="#s19">19. ALE, Proxy &amp; Integration</a><a href="#s20">20. LUW &amp; Update</a><a href="#s21">21. Forms &amp; Output</a>
+  <a href="#s22">22. S/4HANA &amp; HANA Advanced</a><a href="#s23">23. Fiori, OData &amp; BTP</a><a href="#s24">24. Project &amp; Basis</a>
+  <a href="#s25">25. HR Closing</a>
+</nav>
+
+<!-- 1 -->
+<section id="s1"><h2>1. HR Introduction Round</h2>
+<details><summary><span class="q">Q1.</span> Tell me about yourself.</summary><div class="ans"><ul>
+<li>Name, education aur total experience (e.g. "3 years as SAP ABAP Developer").</li>
+<li>Current company, project type (Implementation / Support / Rollout / Migration).</li>
+<li>Technical skills: Reports, ALV, Enhancements, Smartforms/Adobe Forms, BAPI, IDoc, OO ABAP.</li>
+<li>S/4HANA skills: CDS Views, AMDP, OData, Fiori basics, RAP, new ABAP 7.4+ syntax.</li>
+<li>Modules worked with: SD, MM, FI (jo bhi ho).</li>
+<li>End with: "I am looking for a role where I can work deeper on S/4HANA development."</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q2.</span> Why SAP ABAP and why S/4HANA?</summary><div class="ans"><ul>
+<li>ABAP is the core language of SAP – every business process can be customised with it.</li>
+<li>S/4HANA is the future; ECC mainstream support ends in 2027, so demand is very high.</li>
+<li>S/4HANA brings modern development – CDS, RAP, Fiori, Cloud-ready ABAP.</li>
+<li>Good mix of business knowledge + technical skills.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q3.</span> Describe your current project and your role.</summary><div class="ans"><ul>
+<li>Client industry + project type (e.g. "Greenfield S/4HANA 2022 implementation for a manufacturing client").</li>
+<li>Your role: RICEFW objects development (Reports, Interfaces, Conversions, Enhancements, Forms, Workflow).</li>
+<li>Tools: SE38, SE80, SE11, Eclipse ADT, SEGW, BTP (if any).</li>
+<li>Team size, methodology (SAP Activate / Agile).</li>
+<li>One achievement with numbers – e.g. "reduced report runtime from 20 min to 2 min using CDS".</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q4.</span> What does RICEFW stand for?</summary><div class="ans"><ul>
+<li><b>R</b>eports, <b>I</b>nterfaces, <b>C</b>onversions, <b>E</b>nhancements, <b>F</b>orms, <b>W</b>orkflow.</li>
+<li>It is the standard way to classify custom development objects in an SAP project.</li>
+</ul></div></details>
+</section>
+
+<!-- 2 -->
+<section id="s2"><h2>2. ABAP Basics</h2>
+<details><summary><span class="q">Q5.</span> What is the difference between internal table types?</summary><div class="ans"><ul>
+<li><b>Standard table:</b> index access, duplicates allowed, linear search (use BINARY SEARCH after SORT).</li>
+<li><b>Sorted table:</b> always sorted by key, binary search automatic, unique or non-unique key.</li>
+<li><b>Hashed table:</b> only key access, unique key mandatory, constant access time – best for big lookups.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q6.</span> What is a work area and a field symbol? Which is faster?</summary><div class="ans"><ul>
+<li><b>Work area:</b> copy of one row – data is copied.</li>
+<li><b>Field symbol:</b> pointer to the row – no copy, direct change in table.</li>
+<li>Field symbols are faster for large tables and modifications (no MODIFY needed).</li>
+<li>Data reference (<code>REFERENCE INTO</code>) is another option.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q7.</span> Explain ABAP 7.4 / 7.5 new syntax with examples.</summary><div class="ans"><ul>
+<li>Inline declaration: <code>DATA(lv_name) = 'ABC'.</code>, <code>SELECT ... INTO TABLE @DATA(lt_vbak)</code>.</li>
+<li>Constructor expressions: <code>VALUE</code>, <code>NEW</code>, <code>CONV</code>, <code>CORRESPONDING</code>, <code>COND</code>, <code>SWITCH</code>, <code>REDUCE</code>, <code>FILTER</code>.</li>
+<li>Table expressions: <code>DATA(ls) = lt_tab[ matnr = '100' ].</code> (raises CX_SY_ITAB_LINE_NOT_FOUND if not found).</li>
+<li><code>line_exists( )</code>, <code>line_index( )</code> functions.</li>
+<li>String templates: <code>|Order { lv_vbeln } created|</code>.</li>
+<li>New Open SQL: host variables with <code>@</code>, comma-separated fields, CASE/COALESCE in SELECT.</li>
+</ul>
+<pre>DATA(lt_out) = VALUE tt_mat( FOR ls IN lt_mara WHERE ( mtart = 'FERT' )
+                             ( matnr = ls-matnr mtart = ls-mtart ) ).</pre></div></details>
+
+<details><summary><span class="q">Q8.</span> What are the events of a classical report?</summary><div class="ans"><ul>
+<li><code>LOAD-OF-PROGRAM</code></li>
+<li><code>INITIALIZATION</code> – default values for selection screen.</li>
+<li><code>AT SELECTION-SCREEN OUTPUT</code> – modify screen (PBO).</li>
+<li><code>AT SELECTION-SCREEN</code> – validation (PAI).</li>
+<li><code>START-OF-SELECTION</code> – main logic / data fetch.</li>
+<li><code>END-OF-SELECTION</code></li>
+<li><code>TOP-OF-PAGE</code>, <code>END-OF-PAGE</code></li>
+<li>Interactive: <code>AT LINE-SELECTION</code>, <code>AT USER-COMMAND</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q9.</span> Difference between CLEAR, REFRESH and FREE?</summary><div class="ans"><ul>
+<li><b>CLEAR:</b> resets variable/work area to initial; for table without header line clears contents.</li>
+<li><b>REFRESH:</b> deletes table contents (obsolete style), memory stays allocated.</li>
+<li><b>FREE:</b> deletes contents and releases memory.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q10.</span> What is SY-SUBRC and some important system fields?</summary><div class="ans"><ul>
+<li><code>SY-SUBRC</code> – return code of last statement (0 = success).</li>
+<li><code>SY-TABIX</code> – current row index in loop; <code>SY-INDEX</code> – DO/WHILE loop counter.</li>
+<li><code>SY-DBCNT</code> – records processed by DB statement.</li>
+<li><code>SY-UNAME</code>, <code>SY-DATUM</code>, <code>SY-UZEIT</code>, <code>SY-UCOMM</code>, <code>SY-TCODE</code>.</li>
+</ul></div></details>
+</section>
+
+<!-- 3 -->
+<section id="s3"><h2>3. Data Dictionary (SE11)</h2>
+<details><summary><span class="q">Q11.</span> Difference between Domain and Data Element?</summary><div class="ans"><ul>
+<li><b>Domain:</b> technical attributes – data type, length, decimals, fixed values, value table.</li>
+<li><b>Data Element:</b> semantic attributes – field labels, documentation, search help; refers to domain.</li>
+<li>One domain can be used by many data elements.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q12.</span> Types of tables in SAP?</summary><div class="ans"><ul>
+<li><b>Transparent table:</b> 1:1 with database table – most common.</li>
+<li><b>Pool table</b> and <b>Cluster table:</b> many-to-one storage (e.g. BSEG was cluster in ECC).</li>
+<li>In S/4HANA, most pool/cluster tables are converted to transparent tables (BSEG is now transparent).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q13.</span> What are Delivery Class and Table Maintenance Generator?</summary><div class="ans"><ul>
+<li>Delivery class decides transport behaviour: A (application), C (customizing), L (temporary), G, E, S, W.</li>
+<li>TMG (SE54/SM30) generates screens to maintain table data.</li>
+<li>TMG events (e.g. event 01 – before save, 05 – new entry) for custom logic.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q14.</span> What are Views and Search Helps?</summary><div class="ans"><ul>
+<li>Views: Database view (inner join), Projection view, Maintenance view, Help view.</li>
+<li>Search help: Elementary (single selection method) and Collective (group of elementary).</li>
+<li>Search help exit – function module to modify F4 results.</li>
+<li>In S/4HANA, CDS views are preferred over SE11 database views.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q15.</span> What is a Lock Object?</summary><div class="ans"><ul>
+<li>Created in SE11 with name starting with <code>EZ</code>/<code>EY</code>.</li>
+<li>Generates two FMs: <code>ENQUEUE_&lt;name&gt;</code> and <code>DEQUEUE_&lt;name&gt;</code>.</li>
+<li>Lock modes: E (write/exclusive cumulative), S (shared/read), X (exclusive non-cumulative), O (optimistic).</li>
+<li>Prevents two users from changing the same data at the same time (SM12 to see locks).</li>
+</ul></div></details>
+</section>
+
+<!-- 4 -->
+<section id="s4"><h2>4. Modularization</h2>
+<details><summary><span class="q">Q16.</span> Difference between Subroutine, Function Module and Method?</summary><div class="ans"><ul>
+<li><b>Subroutine (PERFORM/FORM):</b> local to program, obsolete in new development.</li>
+<li><b>Function Module:</b> global, in function group, supports exceptions, can be RFC enabled.</li>
+<li><b>Method:</b> part of a class, supports OO concepts – recommended approach.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q17.</span> Types of Function Modules?</summary><div class="ans"><ul>
+<li><b>Normal</b> – local call.</li>
+<li><b>Remote-enabled (RFC)</b> – can be called from another system.</li>
+<li><b>Update module</b> – runs in update task (V1 / V2) during COMMIT WORK.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q18.</span> Types of RFC?</summary><div class="ans"><ul>
+<li><b>sRFC</b> – synchronous, waits for result.</li>
+<li><b>aRFC</b> – asynchronous, does not wait.</li>
+<li><b>tRFC</b> – transactional, executed exactly once.</li>
+<li><b>qRFC</b> – queued, exactly once and in order.</li>
+<li><b>bgRFC</b> – background RFC, recommended replacement for tRFC/qRFC.</li>
+<li>Destinations maintained in SM59.</li>
+</ul></div></details>
+</section>
+
+<!-- 5 -->
+<section id="s5"><h2>5. Reports &amp; ALV</h2>
+<details><summary><span class="q">Q19.</span> Ways to create ALV?</summary><div class="ans"><ul>
+<li>FM based: <code>REUSE_ALV_GRID_DISPLAY</code>, <code>REUSE_ALV_LIST_DISPLAY</code>.</li>
+<li>Class based: <code>CL_GUI_ALV_GRID</code> (needs container, editable ALV).</li>
+<li>SALV model: <code>CL_SALV_TABLE</code> – simple, no field catalog needed (not editable by default).</li>
+<li>In S/4HANA / Fiori: <code>CL_SALV_GUI_TABLE_IDA</code> (ALV with IDA – pushes processing to HANA) and Fiori Elements List Report.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q20.</span> What is a Field Catalog and how to handle events in ALV?</summary><div class="ans"><ul>
+<li>Field catalog defines column properties – name, text, length, hotspot, edit, sum.</li>
+<li>Created manually or via <code>LVC_FIELDCATALOG_MERGE</code>.</li>
+<li>Events in OO ALV: create local handler class, methods for <code>DOUBLE_CLICK</code>, <code>HOTSPOT_CLICK</code>, <code>TOOLBAR</code>, <code>USER_COMMAND</code>, register with <code>SET HANDLER</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q21.</span> What is BDC and its methods?</summary><div class="ans"><ul>
+<li>Batch Data Communication – upload data by simulating screen entries (SHDB recording).</li>
+<li><b>Call Transaction:</b> synchronous, fast, errors handled manually via BDCMSGCOLL.</li>
+<li><b>Session method:</b> creates session in SM35, automatic error log, good for large volume.</li>
+<li>In S/4HANA: prefer BAPIs and the <b>Migration Cockpit (LTMC/LTMOM)</b> for data migration.</li>
+</ul></div></details>
+</section>
+
+<!-- 6 -->
+<section id="s6"><h2>6. Object Oriented ABAP</h2>
+<details><summary><span class="q">Q22.</span> Explain OOPs concepts in ABAP.</summary><div class="ans"><ul>
+<li><b>Encapsulation:</b> PUBLIC / PROTECTED / PRIVATE sections.</li>
+<li><b>Inheritance:</b> <code>INHERITING FROM</code>, redefinition of methods.</li>
+<li><b>Polymorphism:</b> same method behaves differently (redefinition / interfaces).</li>
+<li><b>Abstraction:</b> abstract classes and interfaces.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q23.</span> Difference between Abstract Class and Interface?</summary><div class="ans"><ul>
+<li>Abstract class can have implemented and abstract methods; interface has only definitions.</li>
+<li>A class inherits only one class but can implement many interfaces.</li>
+<li>Abstract class can't be instantiated.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q24.</span> Static vs Instance, and what is a Singleton?</summary><div class="ans"><ul>
+<li>Static (CLASS-DATA/CLASS-METHODS) – one copy per class, accessed with <code>=&gt;</code>.</li>
+<li>Instance – per object, accessed with <code>-&gt;</code>.</li>
+<li>Singleton: class with <code>CREATE PRIVATE</code>, static attribute holding the instance, static <code>GET_INSTANCE</code> method returning same object every time.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q25.</span> How do you handle exceptions in OO ABAP?</summary><div class="ans"><ul>
+<li><code>TRY ... CATCH ... CLEANUP ... ENDTRY</code>.</li>
+<li>Exception classes: <code>CX_STATIC_CHECK</code>, <code>CX_DYNAMIC_CHECK</code>, <code>CX_NO_CHECK</code>.</li>
+<li>Custom exception class with message (T100) via <code>IF_T100_MESSAGE</code>.</li>
+<li><code>RAISE EXCEPTION TYPE zcx_error EXPORTING ...</code>.</li>
+</ul></div></details>
+</section>
+
+<!-- 7 -->
+<section id="s7"><h2>7. Enhancements</h2>
+<details><summary><span class="q">Q26.</span> Types of enhancements in SAP?</summary><div class="ans"><ul>
+<li><b>User Exits:</b> FORM routines in SAP includes (e.g. MV45AFZZ) – needs access key.</li>
+<li><b>Customer Exits:</b> SMOD/CMOD – function exits, screen exits, menu exits.</li>
+<li><b>BAdI:</b> classic (SE18/SE19) and kernel/new BAdI (via enhancement spot, <code>GET BADI</code>/<code>CALL BADI</code>).</li>
+<li><b>Enhancement Framework:</b> implicit and explicit enhancement points/sections.</li>
+<li>In S/4HANA: <b>Key User Extensibility</b> (Custom Fields &amp; Logic Fiori apps) and <b>Developer Extensibility</b> (Embedded Steampunk, released APIs).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q27.</span> How do you find a BAdI for a transaction?</summary><div class="ans"><ul>
+<li>Put breakpoint in <code>CL_EXITHANDLER=&gt;GET_INSTANCE</code> (classic BAdI).</li>
+<li>For new BAdIs: breakpoint on statement <code>GET BADI</code> / <code>CALL BADI</code>.</li>
+<li>Search in SE84 / package of the transaction, or SPRO documentation.</li>
+<li>ST05 trace on tables <code>SXS_ATTR</code>, <code>SXC_EXIT</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q28.</span> Difference between Classic BAdI and Kernel BAdI?</summary><div class="ans"><ul>
+<li>Kernel BAdI is faster (handled by kernel).</li>
+<li>Kernel BAdI belongs to Enhancement Spot, supports filters and fallback class.</li>
+<li>Classic uses <code>CL_EXITHANDLER</code>; kernel uses <code>GET BADI</code>.</li>
+</ul></div></details>
+</section>
+
+<!-- 8 -->
+<section id="s8"><h2>8. Forms</h2>
+<details><summary><span class="q">Q29.</span> Difference between SAPscript, Smartforms and Adobe Forms?</summary><div class="ans"><ul>
+<li><b>SAPscript:</b> client dependent, needs driver program, oldest.</li>
+<li><b>Smartforms:</b> client independent, generates FM, graphical, easy tables.</li>
+<li><b>Adobe Forms (SFP):</b> interface + layout (LiveCycle Designer), interactive forms, PDF output.</li>
+<li>In S/4HANA, SAP recommends Adobe Forms; output management uses <b>BRF+ based Output Management</b> instead of NACE for many apps.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q30.</span> How to call a Smartform / Adobe form from a program?</summary><div class="ans"><ul>
+<li>Smartform: <code>SSF_FUNCTION_MODULE_NAME</code> to get generated FM name, then call it dynamically.</li>
+<li>Adobe: <code>FP_JOB_OPEN</code> → <code>FP_FUNCTION_MODULE_NAME</code> → call FM → <code>FP_JOB_CLOSE</code>.</li>
+</ul></div></details>
+</section>
+
+<!-- 9 -->
+<section id="s9"><h2>9. Interfaces (BAPI, IDoc, OData)</h2>
+<details><summary><span class="q">Q31.</span> What is a BAPI? How is it different from a normal FM?</summary><div class="ans"><ul>
+<li>BAPI is an RFC-enabled FM defined as a method of a Business Object (BOR, SWO1).</li>
+<li>Does not show screens or messages – returns RETURN table (BAPIRET2).</li>
+<li>Does not commit itself – call <code>BAPI_TRANSACTION_COMMIT</code> / <code>ROLLBACK</code>.</li>
+<li>Examples: <code>BAPI_SALESORDER_CREATEFROMDAT2</code>, <code>BAPI_PO_CREATE1</code>, <code>BAPI_GOODSMVT_CREATE</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q32.</span> Explain IDoc and its components.</summary><div class="ans"><ul>
+<li>Intermediate Document – data container for ALE/EDI communication.</li>
+<li>Records: Control (EDIDC), Data (EDID4), Status (EDIDS).</li>
+<li>Config: Logical system (BD54), RFC destination (SM59), Port (WE21), Partner profile (WE20), Distribution model (BD64).</li>
+<li>Objects: Segment (WE31), Basic type (WE30), Message type (WE81), link (WE82), Process code (WE42).</li>
+<li>Monitoring: WE02/WE05, reprocess with BD87.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q33.</span> How do you create an OData service?</summary><div class="ans"><ul>
+<li><b>SEGW way:</b> create project → entity types/sets → generate runtime objects → redefine methods in DPC_EXT (GET_ENTITYSET, GET_ENTITY, CREATE_ENTITY, UPDATE, DELETE) → register in <code>/IWFND/MAINT_SERVICE</code> → test in <code>/IWFND/GW_CLIENT</code>.</li>
+<li><b>CDS way:</b> annotation <code>@OData.publish: true</code> (older approach).</li>
+<li><b>RAP way (recommended):</b> CDS → Behavior → Service Definition → Service Binding (OData V2/V4).</li>
+<li>Query options: <code>$filter</code>, <code>$top</code>, <code>$skip</code>, <code>$expand</code>, <code>$select</code>, <code>$orderby</code>.</li>
+</ul></div></details>
+</section>
+
+<!-- 10 -->
+<section id="s10"><h2>10. S/4HANA Core Concepts</h2>
+<details><summary><span class="q">Q34.</span> What is SAP HANA and what is S/4HANA?</summary><div class="ans"><ul>
+<li><b>SAP HANA:</b> in-memory, column-based database with high-speed processing.</li>
+<li><b>S/4HANA:</b> SAP's next-gen ERP suite running only on HANA database.</li>
+<li>Simplified data model, Fiori UX, real-time analytics, embedded analytics.</li>
+<li>Deployment: On-Premise, Private Cloud (RISE), Public Cloud.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q35.</span> What is the Code-to-Data (Code Pushdown) paradigm?</summary><div class="ans"><ul>
+<li>Earlier: Data-to-Code – fetch data to app server then process in ABAP.</li>
+<li>Now: push calculation logic to the database layer.</li>
+<li>Techniques: new Open SQL (aggregations, CASE, joins), CDS Views, AMDP, ALV IDA.</li>
+<li>Benefit: less data transfer, huge performance gain.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q36.</span> What are the major data model simplifications in S/4HANA?</summary><div class="ans"><ul>
+<li><b>Finance:</b> Universal Journal <code>ACDOCA</code> – merges FI, CO, AA, ML data. Index tables like BSIS, BSAS, BSID, BSAD, BSIK, BSAK replaced by compatibility views.</li>
+<li><b>Inventory:</b> <code>MATDOC</code> replaces MKPF/MSEG and aggregate tables (MARD, MCHB stock now calculated).</li>
+<li><b>SD:</b> VBUK/VBUP removed – status fields moved to VBAK/VBAP; VBFA simplified.</li>
+<li><b>Business Partner:</b> mandatory – customer/vendor via BP (transaction BP, CVI).</li>
+<li><b>Material number</b> extended to 40 characters (MATNR).</li>
+<li>Credit management → FSCM; Output management → BRF+.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q37.</span> How do you make custom code S/4HANA compatible?</summary><div class="ans"><ul>
+<li>Use <b>Custom Code Migration app</b> / ATC with S/4HANA readiness checks (Simplification DB).</li>
+<li>Fix: ORDER BY / SORT issues (HANA doesn't guarantee order without ORDER BY).</li>
+<li>Replace direct reads on obsolete tables (VBUK, MKPF, BSIS) with new tables or CDS.</li>
+<li>Handle MATNR length 40, avoid native SQL dependent on old DB.</li>
+<li>Remove unused custom code (via SCMON / UPL usage data).</li>
+<li>Tools: SCI/ATC, SYCM, Eclipse ADT Quick Fixes.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q38.</span> What is Eclipse ADT and why is it important?</summary><div class="ans"><ul>
+<li>ABAP Development Tools – Eclipse based IDE for ABAP.</li>
+<li>Mandatory for CDS views, AMDP, RAP, behaviour definitions.</li>
+<li>Features: quick fix, refactoring, ATC integration, ABAP Unit, Git (abapGit).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q39.</span> What is SAP Fiori and Fiori Elements?</summary><div class="ans"><ul>
+<li>Fiori – SAP's modern, role-based, responsive UX built on SAPUI5.</li>
+<li>App types: Transactional, Analytical, Fact Sheet.</li>
+<li>Fiori Elements – generate UI from OData + annotations (List Report, Object Page, ALP, Overview Page) – no UI coding.</li>
+<li>Fiori Launchpad – single entry point; tiles, catalogs, groups/spaces &amp; pages.</li>
+</ul></div></details>
+</section>
+
+<!-- 11 -->
+<section id="s11"><h2>11. CDS Views, AMDP &amp; RAP</h2>
+<details><summary><span class="q">Q40.</span> What is a CDS View? Types?</summary><div class="ans"><ul>
+<li>Core Data Services – semantically rich data models defined on database level.</li>
+<li><b>ABAP CDS</b> (in ADT, DDL source) vs <b>HANA CDS</b> (native, in HANA studio).</li>
+<li>Old: <code>DEFINE VIEW</code> (creates SQL view in SE11) – now deprecated.</li>
+<li>New: <code>DEFINE VIEW ENTITY</code> (no extra SQL view, better performance, recommended).</li>
+<li>Other: Table Function, Abstract entity, Custom entity, Projection view, Hierarchy.</li>
+</ul>
+<pre>@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'Sales Order Header'
+define view entity ZI_SalesOrder
+  as select from vbak
+  association [0..*] to ZI_SalesItem as _Item on $projection.SalesOrder = _Item.SalesOrder
+{
+  key vbeln as SalesOrder,
+      erdat as CreatedOn,
+      kunnr as Customer,
+      _Item
+}</pre></div></details>
+
+<details><summary><span class="q">Q41.</span> Difference between Join and Association in CDS?</summary><div class="ans"><ul>
+<li>Join always executed when the view is read.</li>
+<li>Association is a "lazy join" – executed only when its fields are requested (on-demand).</li>
+<li>Associations support cardinality <code>[0..1]</code>, <code>[1..*]</code>, path expressions <code>_Item.Material</code>.</li>
+<li>Better performance and reusability.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q42.</span> What is the VDM (Virtual Data Model)?</summary><div class="ans"><ul>
+<li>SAP's layered CDS model:</li>
+<li><b>Basic / Interface view (I_)</b> – directly on DB tables, raw data.</li>
+<li><b>Composite view</b> – combines basic views, associations, calculations.</li>
+<li><b>Consumption view (C_)</b> – for specific UI/analytics with annotations.</li>
+<li>Annotations: <code>@VDM.viewType</code>, <code>@Analytics.dataCategory: #CUBE / #DIMENSION</code>, <code>@Analytics.query: true</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q43.</span> What is DCL in CDS?</summary><div class="ans"><ul>
+<li>Data Control Language – row-level authorization for CDS views.</li>
+<li>Define role: <code>define role ZI_SalesOrder_DCL { grant select on ZI_SalesOrder where (vkorg) = aspect pfcg_auth(V_VBAK_VKO, VKORG, ACTVT='03'); }</code></li>
+<li>Activated by <code>@AccessControl.authorizationCheck: #CHECK</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q44.</span> What is AMDP? When to use it?</summary><div class="ans"><ul>
+<li>ABAP Managed Database Procedure – write SQLScript inside ABAP class methods.</li>
+<li>Class implements marker interface <code>IF_AMDP_MARKER_HDB</code>.</li>
+<li>Method: <code>BY DATABASE PROCEDURE FOR HDB LANGUAGE SQLSCRIPT USING &lt;tables&gt;</code>.</li>
+<li>Use when logic is too complex for CDS (loops, intermediate tables, HANA specific functions).</li>
+<li>Used with CDS Table Functions (<code>BY DATABASE FUNCTION</code>).</li>
+<li>Debug in Eclipse ADT only; managed &amp; transported via ABAP.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q45.</span> What is RAP (RESTful ABAP Programming Model)?</summary><div class="ans"><ul>
+<li>Modern model to build Fiori apps and Web APIs on S/4HANA and BTP ABAP Environment.</li>
+<li>Layers: <b>Data model</b> (CDS) → <b>Behavior definition</b> (BDEF) → <b>Behavior implementation</b> (ABAP class) → <b>Projection</b> → <b>Service Definition</b> → <b>Service Binding</b>.</li>
+<li>Implementation types: <b>Managed</b> (framework handles CRUD), <b>Unmanaged</b> (reuse existing BAPI/code), <b>Managed with unmanaged save</b>.</li>
+<li>Features: determinations, validations, actions, draft handling, ETag, numbering.</li>
+<li>Uses EML (Entity Manipulation Language): <code>MODIFY ENTITIES</code>, <code>READ ENTITIES</code>, <code>COMMIT ENTITIES</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q46.</span> What is ABAP Cloud / Clean Core?</summary><div class="ans"><ul>
+<li>Clean Core: keep SAP standard untouched; extend only via released APIs.</li>
+<li>ABAP Cloud language version: only released objects (C1 contract) allowed.</li>
+<li>Extensibility tiers: Key user (in-app), Developer on-stack (Embedded Steampunk), Side-by-side (BTP).</li>
+<li>Helps in smooth upgrades.</li>
+</ul></div></details>
+</section>
+
+<!-- 12 -->
+<section id="s12"><h2>12. Performance Tuning</h2>
+<details><summary><span class="q">Q47.</span> How do you improve report performance?</summary><div class="ans"><ul>
+<li>Never SELECT inside LOOP – use JOIN, FOR ALL ENTRIES (check table not empty) or CDS.</li>
+<li>Select only required fields, avoid <code>SELECT *</code>.</li>
+<li>Use WHERE with key/index fields.</li>
+<li>Use sorted/hashed tables, BINARY SEARCH, field symbols.</li>
+<li>Avoid nested loops – use parallel cursor or sorted table WHERE.</li>
+<li>In HANA: push down aggregation (SUM, COUNT, GROUP BY) to DB.</li>
+<li>Use buffering for small, rarely changed tables.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q48.</span> Which tools do you use for performance analysis?</summary><div class="ans"><ul>
+<li><b>ST05</b> – SQL trace.</li>
+<li><b>SAT / SE30</b> – runtime analysis.</li>
+<li><b>ST12</b> – combined trace.</li>
+<li><b>SQLM / SWLT</b> – SQL monitor &amp; SQL performance tuning worklist (S/4HANA).</li>
+<li><b>ATC / SCI</b> – static code check.</li>
+<li>Eclipse ABAP Profiler.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q49.</span> Is FOR ALL ENTRIES still good in HANA?</summary><div class="ans"><ul>
+<li>Works, but JOIN or CDS is usually better on HANA.</li>
+<li>Must check driver table is not initial (else selects all records).</li>
+<li>Removes duplicates automatically – include all key fields.</li>
+</ul></div></details>
+</section>
+
+<!-- 13 -->
+<section id="s13"><h2>13. Scenario-Based Questions</h2>
+<details><summary><span class="q">Q50.</span> A user says the sales order is saving without a mandatory custom field. How will you fix it?</summary><div class="ans"><ul>
+<li>Check requirement with functional consultant.</li>
+<li>Use user exit <code>USEREXIT_SAVE_DOCUMENT_PREPARE</code> in MV45AFZZ (or relevant BAdI).</li>
+<li>Validate field; if blank, raise error message and stop save.</li>
+<li>In S/4HANA Fiori: use Custom Fields &amp; Logic app / BAdI validation for key user.</li>
+<li>Test in DEV/QAS, transport via TR.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q51.</span> A report works fine in DEV but is slow in PRD. What will you do?</summary><div class="ans"><ul>
+<li>PRD has far more data – run ST05/SAT in QAS with similar data.</li>
+<li>Find expensive SQL, SELECT in loop, missing index.</li>
+<li>Rewrite with JOIN/CDS, add WHERE conditions, use hashed tables.</li>
+<li>Consider background job / parallel processing if still heavy.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q52.</span> An IDoc failed with status 51. What do you do?</summary><div class="ans"><ul>
+<li>Status 51 = application document not posted.</li>
+<li>Check error message in WE02/WE05 status records.</li>
+<li>Fix master data / mapping issue (or change segment data via WE19 in test).</li>
+<li>Reprocess using BD87.</li>
+<li>If recurring, fix logic in inbound FM or partner profile.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q53.</span> Your old custom report reads BSIS and MKPF. How do you migrate it to S/4HANA?</summary><div class="ans"><ul>
+<li>Run ATC with S/4HANA readiness variant – it flags these tables.</li>
+<li>BSIS is now a compatibility view on ACDOCA – works but slower; better read ACDOCA or released CDS (<code>I_JournalEntryItem</code>).</li>
+<li>MKPF/MSEG → read MATDOC or <code>I_MaterialDocumentItem</code>.</li>
+<li>Re-test results and performance.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q54.</span> How do you debug a background job / update task?</summary><div class="ans"><ul>
+<li>Background job: SM37 → select job → type <code>JDBG</code> in command field; or SM50 debug running process.</li>
+<li>Update task: in debugger settings, enable "Update Debugging".</li>
+<li>Popup/RFC: enable "System Debugging" or external breakpoints for the user.</li>
+</ul></div></details>
+</section>
+
+<!-- 14 -->
+<section id="s14"><h2>14. Dialog Programming &amp; Advanced Classic ABAP</h2>
+<details><summary><span class="q">Q55.</span> What is Module Pool programming? Explain PBO and PAI.</summary><div class="ans"><ul>
+<li>Module pool (program type M) is used to build custom screens/transactions – created in SE80, screens in SE51, menu in SE41.</li>
+<li>Must be run via a transaction code (SE93), not directly.</li>
+<li><b>PBO (Process Before Output):</b> runs before screen is displayed – set PF-STATUS, titlebar, default values, screen modifications (LOOP AT SCREEN).</li>
+<li><b>PAI (Process After Input):</b> runs after user action – read <code>SY-UCOMM</code>/OK_CODE, validation, navigation.</li>
+<li>Other events: <b>POH</b> (Process On Help-request, F1) and <b>POV</b> (Process On Value-request, F4).</li>
+<li>Navigation: <code>CALL SCREEN</code>, <code>LEAVE TO SCREEN</code>, <code>SET SCREEN</code>, <code>LEAVE PROGRAM</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q56.</span> What are Table Control and Tabstrip?</summary><div class="ans"><ul>
+<li><b>Table Control:</b> shows multiple rows on a screen. Declared with <code>CONTROLS tc TYPE TABLEVIEW USING SCREEN 100</code>.</li>
+<li>In flow logic: <code>LOOP AT itab WITH CONTROL tc</code> in both PBO and PAI to move data between screen and internal table.</li>
+<li>Table control wizard in Screen Painter can generate the code.</li>
+<li><b>Tabstrip:</b> multiple tabs on one screen; each tab shows a subscreen. Declared with <code>CONTROLS ts TYPE TABSTRIP</code>.</li>
+<li>Paging can be at front-end (all subscreens loaded) or at back-end (PAI triggered on every tab click).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q57.</span> What is CHAIN ... ENDCHAIN and FIELD statement?</summary><div class="ans"><ul>
+<li><code>FIELD f MODULE m</code> – validate a single field; if error, only that field stays input-enabled.</li>
+<li><code>CHAIN. FIELD: f1, f2. MODULE check. ENDCHAIN.</code> – validates a group of fields together; on error all fields in the chain stay open for input.</li>
+<li><code>ON INPUT</code>, <code>ON REQUEST</code>, <code>ON CHAIN-INPUT</code> – run module only when field value changed / entered.</li>
+<li><code>MODULE exit AT EXIT-COMMAND</code> – allows leaving screen without validations (function type E).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q58.</span> Explain selection screen elements.</summary><div class="ans"><ul>
+<li><code>PARAMETERS</code> – single value input; options: OBLIGATORY, DEFAULT, AS CHECKBOX, RADIOBUTTON GROUP, LOWER CASE, MATCHCODE OBJECT.</li>
+<li><code>SELECT-OPTIONS</code> – range input; internal table with SIGN, OPTION, LOW, HIGH; options NO INTERVALS, NO-EXTENSION.</li>
+<li><code>RANGES</code> / <code>TYPE RANGE OF</code> – same structure as select-options, created in code.</li>
+<li><code>SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE text-001</code> – grouping.</li>
+<li><code>MODIF ID</code> – group fields to hide/show them in <code>AT SELECTION-SCREEN OUTPUT</code> with <code>LOOP AT SCREEN</code>.</li>
+<li>Variants – save selection values (also used for background jobs).</li>
+<li><code>AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_field</code> – custom F4 (e.g. <code>F4IF_INT_TABLE_VALUE_REQUEST</code>).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q59.</span> What are Control Break statements?</summary><div class="ans"><ul>
+<li>Used inside <code>LOOP AT itab</code> on a <b>sorted</b> table for group processing.</li>
+<li><code>AT FIRST</code> – first row; <code>AT LAST</code> – last row (good for grand totals).</li>
+<li><code>AT NEW field</code> – when value of field (or any field to its left) changes – group start.</li>
+<li><code>AT END OF field</code> – group end; use <code>SUM</code> for subtotals.</li>
+<li>Inside these blocks, fields to the right of the control field show <code>*</code> – so store the work area before the block.</li>
+<li><code>COLLECT</code> – adds numeric fields for rows with the same key (non-numeric fields).</li>
+<li>Modern alternative: <code>LOOP AT ... GROUP BY</code> and <code>REDUCE</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q60.</span> Difference between SAP Memory and ABAP Memory?</summary><div class="ans"><ul>
+<li><b>SAP Memory:</b> global, available across all sessions of a user login. Uses <code>SET PARAMETER ID</code> / <code>GET PARAMETER ID</code> (e.g. 'AUN' for sales order). Used with <code>CALL TRANSACTION ... AND SKIP FIRST SCREEN</code>.</li>
+<li><b>ABAP Memory:</b> local to one session (internal session chain). Uses <code>EXPORT ... TO MEMORY ID</code> / <code>IMPORT ... FROM MEMORY ID</code> / <code>FREE MEMORY</code>.</li>
+<li>Shared memory (shared objects) – across users on the application server.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q61.</span> What are the message types in ABAP?</summary><div class="ans"><ul>
+<li><b>E</b> – Error: stops processing, screen stays input-enabled.</li>
+<li><b>W</b> – Warning: user can press Enter and continue.</li>
+<li><b>I</b> – Information: popup, processing continues.</li>
+<li><b>S</b> – Success: shown in status bar on next screen.</li>
+<li><b>A</b> – Abort: ends transaction.</li>
+<li><b>X</b> – Exit: short dump (MESSAGE_TYPE_X).</li>
+<li>Messages maintained in message class (SE91): <code>MESSAGE e001(zmsg) WITH lv_vbeln.</code></li>
+<li>Tip: <code>MESSAGE ... DISPLAY LIKE 'E'</code> shows error look without stopping.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q62.</span> What is dynamic programming and RTTS?</summary><div class="ans"><ul>
+<li>Writing code where table name, fields or types are decided at runtime.</li>
+<li>Dynamic SELECT: <code>SELECT (lv_fields) FROM (lv_table) WHERE (lv_where) INTO TABLE ...</code></li>
+<li><code>CREATE DATA lr_data TYPE (lv_type)</code> and <code>ASSIGN lr_data-&gt;* TO &lt;fs&gt;</code>.</li>
+<li><code>ASSIGN COMPONENT 'MATNR' OF STRUCTURE ls TO &lt;fv&gt;</code>.</li>
+<li><b>RTTS</b> (Run Time Type Services): RTTI to read type info (<code>CL_ABAP_TYPEDESCR=&gt;DESCRIBE_BY_DATA</code>, <code>CL_ABAP_STRUCTDESCR</code>) and RTTC to create types (<code>CL_ABAP_TABLEDESCR=&gt;CREATE</code>).</li>
+<li>Use case: generic ALV / upload program for any table.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q63.</span> How do you handle files in ABAP?</summary><div class="ans"><ul>
+<li><b>Presentation server (local PC):</b> <code>CL_GUI_FRONTEND_SERVICES=&gt;GUI_UPLOAD / GUI_DOWNLOAD</code>, <code>FILE_OPEN_DIALOG</code>. Not possible in background.</li>
+<li><b>Application server:</b> <code>OPEN DATASET ... FOR INPUT/OUTPUT IN TEXT MODE ENCODING DEFAULT</code>, <code>READ DATASET</code>, <code>TRANSFER</code>, <code>CLOSE DATASET</code>. View files in AL11.</li>
+<li><b>Excel upload:</b> <code>TEXT_CONVERT_XLS_TO_SAP</code>, <code>ALSM_EXCEL_TO_INTERNAL_TABLE</code>, or class <code>CL_FDT_XL_SPREADSHEET</code> for .xlsx; abap2xlsx (open source) for download.</li>
+<li>Logical file paths: FILE transaction.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q64.</span> How do you send an email from ABAP?</summary><div class="ans"><ul>
+<li>Use BCS classes: <code>CL_BCS</code> (send request), <code>CL_DOCUMENT_BCS</code> (body + attachments), <code>CL_CAM_ADDRESS_BCS</code> (external email), <code>CL_SAPUSER_BCS</code> (SAP user).</li>
+<li>Steps: create request → create document → add attachment (e.g. PDF from Smartform via <code>CONVERT_OTF</code>) → add recipient → <code>send( )</code> → <code>COMMIT WORK</code>.</li>
+<li>Monitor in SOST; SMTP config in SCOT.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q65.</span> What are Macros, Includes and Text handling FMs?</summary><div class="ans"><ul>
+<li><b>Macro:</b> <code>DEFINE ... END-OF-DEFINITION</code>, reusable code with placeholders &amp;1–&amp;9; can't be debugged – avoid in new code.</li>
+<li><b>Include:</b> reusable source code piece (program type I), included with <code>INCLUDE</code>; e.g. TOP include for global data.</li>
+<li><b>Long texts</b> (header/item texts in SO, PO): <code>READ_TEXT</code>, <code>SAVE_TEXT</code>, <code>CREATE_TEXT</code>; tables STXH/STXL. Find text ID/object via text → Goto → Header.</li>
+</ul></div></details>
+</section>
+
+<!-- 15 -->
+<section id="s15"><h2>15. Data Dictionary – Advanced</h2>
+<details><summary><span class="q">Q66.</span> What is table buffering and its types?</summary><div class="ans"><ul>
+<li>Stores table data in application server memory to reduce DB hits.</li>
+<li><b>Full buffering:</b> whole table loaded – small tables (e.g. T001).</li>
+<li><b>Generic buffering:</b> records with same left-key fields loaded together (e.g. by client + language).</li>
+<li><b>Single record buffering:</b> only accessed records – used with <code>SELECT SINGLE</code> on full key.</li>
+<li>Use for small, mostly-read, rarely-changed tables (customizing).</li>
+<li>Bypassed by: <code>BYPASSING BUFFER</code>, aggregates, JOINs, <code>ORDER BY</code> non-key, native SQL.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q67.</span> Primary index vs secondary index?</summary><div class="ans"><ul>
+<li><b>Primary index:</b> created automatically on the key fields.</li>
+<li><b>Secondary index:</b> created manually in SE11 on non-key fields that are often used in WHERE.</li>
+<li>Too many indexes slow down INSERT/UPDATE.</li>
+<li>In HANA: column store works well without many secondary indexes, so create them only when needed.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q68.</span> Append structure vs Include structure?</summary><div class="ans"><ul>
+<li><b>Append structure:</b> adds custom fields (start with ZZ/YY) to a <b>standard SAP table</b> without modification; belongs to only one table; added at the end.</li>
+<li><b>Include structure:</b> reusable structure that can be included in many tables/structures at any position.</li>
+<li>Customer include (CI_ structures) – SAP-provided hooks for adding fields (e.g. CI_EKPODB).</li>
+<li>Append not allowed on tables with long fields (LCHR/LRAW) at the end, or pool/cluster tables.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q69.</span> What are Number Ranges? How to use them?</summary><div class="ans"><ul>
+<li>Define unique sequential numbers for documents – transaction <b>SNRO</b>.</li>
+<li>Create number range object, define intervals (internal / external).</li>
+<li>In code: <code>NUMBER_GET_NEXT</code> with NR_RANGE_NR and OBJECT.</li>
+<li>Buffering option in SNRO – faster but numbers can have gaps.</li>
+<li>In RAP: early/late numbering uses the same concept.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q70.</span> What are Change Documents?</summary><div class="ans"><ul>
+<li>Log of who changed what field, when, old value → new value.</li>
+<li>Data element must have "Change Document" flag checked.</li>
+<li>Create change document object in <b>SCDO</b> → generates FM <code>&lt;object&gt;_WRITE_DOCUMENT</code>.</li>
+<li>Data stored in <b>CDHDR</b> (header) and <b>CDPOS</b> (items).</li>
+<li>Read with <code>CHANGEDOCUMENT_READ</code>.</li>
+</ul></div></details>
+</section>
+
+<!-- 16 -->
+<section id="s16"><h2>16. OO ABAP – Advanced &amp; Unit Testing</h2>
+<details><summary><span class="q">Q71.</span> How do events work in ABAP classes?</summary><div class="ans"><ul>
+<li>Declare: <code>EVENTS evt EXPORTING VALUE(p) TYPE ...</code> (or CLASS-EVENTS for static).</li>
+<li>Trigger: <code>RAISE EVENT evt EXPORTING p = ...</code>.</li>
+<li>Handler method: <code>METHODS on_evt FOR EVENT evt OF lcl_class IMPORTING p sender.</code></li>
+<li>Register: <code>SET HANDLER lo_handler-&gt;on_evt FOR lo_obj.</code> (or <code>FOR ALL INSTANCES</code>).</li>
+<li>Used in OO ALV (double click, toolbar) – publisher/subscriber pattern.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q72.</span> Explain Friend class, Final class, Constructor and Class Constructor.</summary><div class="ans"><ul>
+<li><b>Friend class:</b> <code>FRIENDS</code> addition – friend can access private/protected members.</li>
+<li><b>Final class:</b> cannot be inherited; final method cannot be redefined.</li>
+<li><b>CONSTRUCTOR:</b> instance constructor, runs on each <code>NEW</code> / <code>CREATE OBJECT</code>, can have importing params.</li>
+<li><b>CLASS_CONSTRUCTOR:</b> static, runs once per session before first access of the class, no parameters.</li>
+<li>Order in inheritance: class constructors of super → sub, then instance constructor; subclass constructor must call <code>super-&gt;constructor( )</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q73.</span> What are Persistent Classes and Shared Memory Objects?</summary><div class="ans"><ul>
+<li><b>Persistent class:</b> Object Services – map class attributes to a DB table; create/read/save objects without writing SQL (agent class CA_*).</li>
+<li><b>Shared Objects:</b> store data in application server shared memory, accessible by all users – created via SHMA (area) + root class; monitor in SHMM.</li>
+<li>Use case: large master data cache read by many programs.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q74.</span> What is ABAP Unit testing?</summary><div class="ans"><ul>
+<li>Built-in framework for unit tests – test class with <code>FOR TESTING</code>, <code>RISK LEVEL HARMLESS</code>, <code>DURATION SHORT</code>.</li>
+<li>Methods: <code>setup</code>, <code>teardown</code>, <code>class_setup</code>, test methods with <code>FOR TESTING</code>.</li>
+<li>Assertions: <code>CL_ABAP_UNIT_ASSERT=&gt;ASSERT_EQUALS</code>, <code>ASSERT_INITIAL</code>, <code>FAIL</code>.</li>
+<li><b>Test doubles:</b> dependency injection with interfaces, <code>CL_ABAP_TESTDOUBLE</code>, test seams.</li>
+<li><b>OSQL / CDS Test Double Framework:</b> <code>CL_OSQL_TEST_ENVIRONMENT</code>, <code>CL_CDS_TEST_ENVIRONMENT</code> – test DB logic with fake data.</li>
+<li>Run with Ctrl+Shift+F10 in ADT; coverage report available; can be part of ATC.</li>
+</ul></div></details>
+</section>
+
+<!-- 17 -->
+<section id="s17"><h2>17. More Enhancement Techniques</h2>
+<details><summary><span class="q">Q75.</span> What are BTEs (Business Transaction Events)?</summary><div class="ans"><ul>
+<li>Enhancement technique mainly in FI (also SD/MM partly) – transaction <b>FIBF</b>.</li>
+<li>Two types: <b>P/S (Publish &amp; Subscribe)</b> – only additional actions, no data change; <b>Process interfaces</b> – can change data / replace standard logic.</li>
+<li>Steps: find event (e.g. 00001030 – posting document), copy sample FM (SAMPLE_INTERFACE_xxx) to Z FM, assign in FIBF under product.</li>
+<li>Find BTE: breakpoint in <code>BF_FUNCTIONS_FIND</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q76.</span> What are FI Validations and Substitutions?</summary><div class="ans"><ul>
+<li><b>Validation (GGB0 / OB28):</b> check condition at call-up point (header, line item, complete document) and raise message.</li>
+<li><b>Substitution (GGB1 / OBBH):</b> auto-replace field value (e.g. fill profit center or text).</li>
+<li>Logic as Prerequisite → Check / Substitution; complex logic via user exit in Z copy of <b>RGGBR000</b> / <b>RGGBS000</b> (configured in GCX2).</li>
+<li>In S/4HANA Cloud, replaced by Fiori apps "Manage Substitution and Validation Rules".</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q77.</span> How do you add a custom field on a standard SAP screen?</summary><div class="ans"><ul>
+<li>Add field to table via append structure (e.g. VBAK, EKKO).</li>
+<li>Screen enhancement via: customer exit screen exit (CMOD), BAdI with subscreen (e.g. <code>ME_GUI_PO_CUST</code> for PO), or SAP provided custom tabs (sales order "Additional Data B" – screen 8309 in SAPMV45A).</li>
+<li>Pass data between screen and program via exit FMs / BAdI methods (PBO/PAI).</li>
+<li>S/4HANA: <b>Custom Fields</b> Fiori app (key user) – auto adds to UI, CDS, OData, forms.</li>
+</ul></div></details>
+</section>
+
+<!-- 18 -->
+<section id="s18"><h2>18. SAP Business Workflow</h2>
+<details><summary><span class="q">Q78.</span> What is SAP Workflow and its main components?</summary><div class="ans"><ul>
+<li>Automates business processes – routes work items to the right person at the right time (e.g. PO approval, leave approval).</li>
+<li><b>Workflow template</b> (WS) – built in Workflow Builder (<b>SWDD</b>).</li>
+<li><b>Steps:</b> Activity, User decision, Condition, Loop, Fork, Wait for event, Mail, Container operation.</li>
+<li><b>Task</b> (TS) – single step that calls a method (PFTC).</li>
+<li><b>Container</b> – holds workflow data; <b>binding</b> passes data between event, workflow, task and method.</li>
+<li><b>Business Object</b> (BOR, SWO1) or ABAP class implementing <code>IF_WORKFLOW</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q79.</span> How is a workflow triggered? BOR vs class-based?</summary><div class="ans"><ul>
+<li>Triggered by an event, linked in event linkage (<b>SWE2</b>) or "Start events" in SWDD.</li>
+<li>Raise event: change documents (SWEC), status management, message control, or code: <code>SAP_WAPI_CREATE_EVENT</code> / <code>CL_SWF_EVT_EVENT=&gt;RAISE</code>.</li>
+<li>Start directly: <code>SAP_WAPI_START_WORKFLOW</code>.</li>
+<li><b>BOR</b> – old, maintained in SWO1, uses macros.</li>
+<li><b>Class-based</b> – implements <code>IF_WORKFLOW</code> (BI_PERSISTENT, BI_OBJECT), modern, easier to debug.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q80.</span> How is the agent (approver) determined?</summary><div class="ans"><ul>
+<li>Possible agents – defined at task level (general task or specific roles/users).</li>
+<li>Responsible agents – defined at step level using:</li>
+<li>Expression (user from container), Organizational unit / Position / Job (PPOME), or <b>Rule</b> (PFAC) – custom FM that returns agents.</li>
+<li>Excluded agents – e.g. requester cannot approve own request.</li>
+<li>Substitutes – maintained in SBWP.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q81.</span> Which transactions do you use to monitor/troubleshoot workflow?</summary><div class="ans"><ul>
+<li><b>SBWP</b> – Business Workplace (user inbox).</li>
+<li><b>SWI1</b> – work item selection; <b>SWIA</b> – admin processing of work items.</li>
+<li><b>SWEL</b> / <b>SWELS</b> – event trace (switch on/off).</li>
+<li><b>SWI5</b> – workload analysis; <b>SWU3</b> – auto workflow customizing.</li>
+<li><b>SWPR</b> – restart workflow after error; <b>SWUS</b> – test workflow.</li>
+<li><b>SWI2_FREQ</b>, <b>SWI6</b> – workflows for an object.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q82.</span> What is Flexible Workflow in S/4HANA?</summary><div class="ans"><ul>
+<li>New workflow approach where business users configure approval steps in Fiori app <b>"Manage Workflows"</b> – no SWDD coding.</li>
+<li>Available for PR, PO, supplier invoice, journal entry, etc.</li>
+<li>Conditions (e.g. amount &gt; 10,000) and agent rules set in UI; developers extend via BAdIs for custom conditions/agents.</li>
+<li>Approvals in Fiori app <b>"My Inbox"</b>.</li>
+<li>For complex cross-system processes: SAP Build Process Automation on BTP.</li>
+</ul></div></details>
+</section>
+
+<!-- 19 -->
+<section id="s19"><h2>19. ALE, Proxy &amp; Integration – Advanced</h2>
+<details><summary><span class="q">Q83.</span> What are Change Pointers?</summary><div class="ans"><ul>
+<li>Mechanism to send master data IDocs automatically when data changes (e.g. MATMAS, DEBMAS, CREMAS).</li>
+<li>Activate globally: <b>BD61</b>; per message type: <b>BD50</b>; fields to track: <b>BD52</b>.</li>
+<li>Changes recorded in tables BDCP2 (based on change documents).</li>
+<li>Run <b>BD21</b> (program RBDMIDOC) to create IDocs from change pointers – usually scheduled as job.</li>
+<li>Manual send: BD10 (material), BD12 (customer), BD14 (vendor).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q84.</span> How do you extend an IDoc?</summary><div class="ans"><ul>
+<li>Create custom segment in <b>WE31</b> (Z1xxxx) with new fields, release it.</li>
+<li>Create extension in <b>WE30</b> based on basic type (e.g. ORDERS05) and attach Z segment under a parent segment.</li>
+<li>Link message type + basic type + extension in <b>WE82</b>.</li>
+<li>Update partner profile (WE20) with extension.</li>
+<li>Fill/read segment data in user exit / BAdI of the IDoc FM.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q85.</span> How do you find user exits in IDoc processing and write a custom inbound FM?</summary><div class="ans"><ul>
+<li>Outbound: exits in the generating FM (e.g. <code>EXIT_SAPLVEDC_xxx</code> for DESADV, <code>IDOC_OUTPUT_ORDERS</code> exits). Search CALL CUSTOMER-FUNCTION in the FM.</li>
+<li>Inbound: e.g. <code>IDOC_INPUT_ORDERS</code> exits (EXIT_SAPLVEDA_xxx).</li>
+<li>Custom inbound FM: copy standard interface (IDOC_CONTRL, IDOC_DATA, IDOC_STATUS...), read segments, call BAPI, fill status table (53 success, 51 error).</li>
+<li>Register FM: <b>BD51</b> (input type), <b>WE57</b> (assign FM to message/basic type), <b>WE42</b> (process code), then partner profile.</li>
+<li>Test: <b>WE19</b>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q86.</span> What are ABAP Proxies and Web Services?</summary><div class="ans"><ul>
+<li><b>Proxy:</b> ABAP class/interface generated from a service interface in PI/PO ESR – transaction <b>SPROXY</b>.</li>
+<li><b>Outbound (client) proxy</b> – SAP calls external system; <b>Inbound (server) proxy</b> – external system calls SAP, logic in implementing class.</li>
+<li>Monitor: <b>SXMB_MONI</b> (or SRT_MONI for SOAP).</li>
+<li><b>Web service provider:</b> expose FM/BAPI as SOAP service (SE80 → Enterprise Service wizard), configure endpoint in <b>SOAMANAGER</b>.</li>
+<li><b>Consumer:</b> create consumer proxy from WSDL, create logical port in SOAMANAGER.</li>
+<li>REST calls from ABAP: <code>CL_HTTP_CLIENT</code> / <code>CL_WEB_HTTP_CLIENT_MANAGER</code>, JSON via <code>/UI2/CL_JSON</code> or <code>XCO</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q87.</span> What is SAP PI/PO and SAP CPI (Integration Suite)?</summary><div class="ans"><ul>
+<li><b>PI/PO</b> (Process Integration / Orchestration): on-premise middleware – ESR (design), Integration Directory (configuration), mapping, routing.</li>
+<li><b>CPI / Cloud Integration</b> (part of SAP Integration Suite on BTP): cloud middleware, iFlows, adapters (SOAP, OData, IDoc, REST, SFTP).</li>
+<li>SAP recommends moving from PI/PO to Integration Suite (PO support ends 2027).</li>
+<li>ABAP developer role: provide IDoc/proxy/OData/API on SAP side, handle errors and reprocessing.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q88.</span> How do you do parallel processing in ABAP?</summary><div class="ans"><ul>
+<li><code>CALL FUNCTION 'Z_FM' STARTING NEW TASK lv_task DESTINATION IN GROUP DEFAULT</code> – aRFC in separate work process.</li>
+<li>Collect results with <code>PERFORMING/CALLING ... ON END OF TASK</code> + <code>RECEIVE RESULTS FROM FUNCTION</code> and <code>WAIT UNTIL</code>.</li>
+<li>Check free work processes: <code>SPBT_INITIALIZE</code>; server groups in RZ12.</li>
+<li>Modern option: class <code>CL_ABAP_PARALLEL</code>.</li>
+<li>Alternative: split data and submit multiple background jobs.</li>
+</ul></div></details>
+</section>
+
+<!-- 20 -->
+<section id="s20"><h2>20. LUW &amp; Update Concepts</h2>
+<details><summary><span class="q">Q89.</span> Difference between SAP LUW and Database LUW?</summary><div class="ans"><ul>
+<li><b>LUW</b> = Logical Unit of Work – all changes saved together or none (all-or-nothing).</li>
+<li><b>DB LUW:</b> between two DB commits; implicit commit happens on every screen change, RFC call, MESSAGE type I/W etc.</li>
+<li><b>SAP LUW:</b> business transaction that may span many screens (many DB LUWs); all changes are bundled and written at <code>COMMIT WORK</code> using update FMs (<code>IN UPDATE TASK</code>) or <code>PERFORM ON COMMIT</code>.</li>
+<li><code>ROLLBACK WORK</code> discards the whole SAP LUW.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q90.</span> COMMIT WORK vs COMMIT WORK AND WAIT?</summary><div class="ans"><ul>
+<li><b>COMMIT WORK:</b> asynchronous – program continues while update task runs in background.</li>
+<li><b>COMMIT WORK AND WAIT:</b> synchronous – program waits until update is finished.</li>
+<li>Use AND WAIT when next step needs the saved data (e.g. create order with BAPI, then read it or create delivery).</li>
+<li>Equivalent: <code>BAPI_TRANSACTION_COMMIT</code> with <code>WAIT = 'X'</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q91.</span> Explain V1, V2 and V3 updates.</summary><div class="ans"><ul>
+<li>Update function modules are called with <code>CALL FUNCTION ... IN UPDATE TASK</code> and run at COMMIT WORK.</li>
+<li><b>V1 (Start, time-critical):</b> main business data (e.g. order tables); runs first, in one DB LUW; can be "Immediate start" or "Start delayed".</li>
+<li><b>V2 (non-critical):</b> statistics/secondary data; runs after V1 success; failure doesn't affect V1.</li>
+<li><b>V3 (Collective run):</b> collected and run later in batch (used in BW logistics extraction).</li>
+<li>Monitor failed updates in <b>SM13</b> (can reprocess).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q92.</span> What is PERFORM ON COMMIT?</summary><div class="ans"><ul>
+<li>Registers a subroutine to run at the next <code>COMMIT WORK</code> (in the same work process, not the update task).</li>
+<li>Executes once even if registered many times.</li>
+<li><code>PERFORM ... ON ROLLBACK</code> – runs on ROLLBACK WORK.</li>
+<li>Used for bundling local DB changes inside SAP LUW.</li>
+</ul></div></details>
+</section>
+
+<!-- 21 -->
+<section id="s21"><h2>21. Forms &amp; Output – Advanced</h2>
+<details><summary><span class="q">Q93.</span> What are the window types in Smartforms?</summary><div class="ans"><ul>
+<li><b>Main window:</b> continuous content; flows across pages (only one per form).</li>
+<li><b>Secondary window:</b> fixed content per page (header, address, logo).</li>
+<li><b>Copies window:</b> prints "Original" / "Copy" label.</li>
+<li><b>Final window:</b> processed at the end – used for total pages or values known only at end.</li>
+<li>Other nodes: Text, Graphic (SE78), Address, Table, Template, Loop, Program lines, Alternative, Command (page break).</li>
+<li>Styles in SMARTSTYLES.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q94.</span> Table vs Template in Smartforms?</summary><div class="ans"><ul>
+<li><b>Table:</b> dynamic number of rows from internal table; can span pages; header/main/footer areas, subtotals via calculations tab.</li>
+<li><b>Template:</b> fixed rows and columns (static layout like a box format); cannot break across pages.</li>
+<li>Rule: data count unknown → Table; fixed grid → Template.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q95.</span> How does output type configuration (NACE) work?</summary><div class="ans"><ul>
+<li>Transaction <b>NACE</b> – select application (V1 sales, V2 shipping, V3 billing, EF purchase order).</li>
+<li>Output type (e.g. BA00 order confirmation) → Processing routines: driver program + FORM routine + form name.</li>
+<li>Condition records (VV11 / MN04 etc.) decide when output is triggered for a partner/medium.</li>
+<li>Access sequence &amp; procedure decide determination.</li>
+<li>Output table: NAST; reprocess via VF31 / ME9F / RSNAST00.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q96.</span> What is BRF+ based Output Management in S/4HANA?</summary><div class="ans"><ul>
+<li>New output framework for many S/4HANA documents (billing, PO, sales order) – replaces NACE for those apps.</li>
+<li>Output determination rules in BRF+ – Fiori app <b>"Output Parameter Determination"</b> (or transaction OPD).</li>
+<li>Config in SPRO: output types, form templates, email settings, channels (print, email, XML/EDI).</li>
+<li>Forms: Adobe forms with Gateway-based interface (fragmented forms – master form + content form), or classic forms.</li>
+<li>Output table: <code>APOC_D_OR_ITEM</code>; custom logic via BAdI.</li>
+<li>Can switch back to NACE per application in SPRO if required.</li>
+</ul></div></details>
+</section>
+
+<!-- 22 -->
+<section id="s22"><h2>22. S/4HANA &amp; HANA – Advanced</h2>
+<details><summary><span class="q">Q97.</span> Explain Greenfield, Brownfield and Bluefield approaches.</summary><div class="ans"><ul>
+<li><b>Greenfield (New Implementation):</b> fresh S/4HANA system, redesign processes, migrate only master + open data. Best for re-engineering; more effort.</li>
+<li><b>Brownfield (System Conversion):</b> convert existing ECC to S/4HANA – keep history, config and custom code (needs code adaptation).</li>
+<li><b>Bluefield / Selective Data Transition:</b> mix – carve out or select data (e.g. specific company codes, years) using tools like SAP DMLT / SNP / CBS.</li>
+<li>ABAP role in Brownfield: custom code remediation (ATC), simplification items; in Greenfield: rebuild objects with new approach (CDS, RAP).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q98.</span> What are SUM and DMO?</summary><div class="ans"><ul>
+<li><b>SUM</b> (Software Update Manager): tool used for upgrades and S/4HANA system conversion.</li>
+<li><b>DMO</b> (Database Migration Option): option in SUM that migrates DB (e.g. Oracle → HANA) + upgrades in one step.</li>
+<li>Prerequisites: Readiness Check, Simplification Item Check (<code>/SDF/RC_START_CHECK</code>), Business Partner/CVI conversion, custom code check.</li>
+<li>Post-conversion: <b>SPAU/SPDD</b> adjustments, finance data migration (FIN migration steps), testing.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q99.</span> Explain HANA architecture: column store, row store, delta merge.</summary><div class="ans"><ul>
+<li><b>In-memory:</b> data kept in RAM, persisted to disk with savepoints + logs.</li>
+<li><b>Column store:</b> each column stored separately – high compression, fast aggregation; default for most tables.</li>
+<li><b>Row store:</b> good for frequent single-row access (few system tables).</li>
+<li><b>Compression:</b> dictionary encoding reduces size heavily.</li>
+<li><b>Delta merge:</b> writes go to a write-optimized delta store first; periodically merged into the read-optimized main store.</li>
+<li>No need for aggregate tables – OLTP + OLAP on same data.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q100.</span> What are CDS parameters and CDS view extension?</summary><div class="ans"><ul>
+<li><b>Parameters:</b> <code>define view entity ZI_X with parameters p_date : abap.dats as select ... where erdat = $parameters.p_date</code>.</li>
+<li>Called in ABAP: <code>SELECT * FROM zi_x( p_date = @sy-datum ) INTO TABLE @DATA(lt).</code></li>
+<li>Session variables: <code>$session.system_date</code>, <code>$session.user</code>, <code>$session.system_language</code>.</li>
+<li><b>Extension:</b> <code>extend view entity ZI_X with { field1 }</code> – adds fields to standard/custom CDS without modification (only for views marked extensible).</li>
+<li>Other features: CASE, CAST, arithmetic, string &amp; date functions, currency/unit conversion, UNION.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q101.</span> What are UI annotations and Metadata Extensions?</summary><div class="ans"><ul>
+<li>Annotations that define Fiori Elements UI from CDS.</li>
+<li><code>@UI.lineItem</code> – columns in list report; <code>@UI.selectionField</code> – filter bar; <code>@UI.identification</code>, <code>@UI.facet</code> – object page sections; <code>@UI.headerInfo</code> – title.</li>
+<li><code>@Search.searchable</code>, <code>@Consumption.valueHelpDefinition</code> – search &amp; F4.</li>
+<li><b>Metadata Extension (MDE):</b> keep UI annotations in a separate file (<code>annotate view ... with</code>) – clean separation; enable with <code>@Metadata.allowExtensions: true</code>.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q102.</span> What is Embedded Analytics and Analytical Query?</summary><div class="ans"><ul>
+<li>Real-time reporting directly on S/4HANA data using CDS – no separate BW needed.</li>
+<li>Model: Dimension views (<code>@Analytics.dataCategory: #DIMENSION</code>), Cube (<code>#CUBE</code>), Query (<code>@Analytics.query: true</code>, or new <code>define transient view entity ... provider contract analytical_query</code>).</li>
+<li>Consume via Fiori apps (Query Browser, Multidimensional reports), Analysis for Office, SAP Analytics Cloud.</li>
+<li>Test with transaction <b>RSRT</b> (query name 2C&lt;sqlview&gt;).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q103.</span> Give an example of a CDS Table Function with AMDP.</summary><div class="ans">
+<pre>@EndUserText.label: 'Top customers'
+define table function ZTF_TopCustomers
+  with parameters p_clnt : abap.clnt @Environment.systemField: #CLIENT
+  returns { client : abap.clnt; kunnr : kunnr; total : abap.curr(15,2); }
+  implemented by method zcl_tf_cust=&gt;get_data;
+
+CLASS zcl_tf_cust DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES if_amdp_marker_hdb.
+    CLASS-METHODS get_data FOR TABLE FUNCTION ztf_topcustomers.
+ENDCLASS.
+CLASS zcl_tf_cust IMPLEMENTATION.
+  METHOD get_data BY DATABASE FUNCTION FOR HDB LANGUAGE SQLSCRIPT
+                  OPTIONS READ-ONLY USING vbak.
+    RETURN SELECT mandt AS client, kunnr, SUM(netwr) AS total
+             FROM vbak WHERE mandt = :p_clnt
+             GROUP BY mandt, kunnr ORDER BY total DESC LIMIT 10;
+  ENDMETHOD.
+ENDCLASS.</pre>
+<ul><li>Used when logic is too complex for normal CDS; result is consumed like a CDS view.</li></ul></div></details>
+
+<details><summary><span class="q">Q104.</span> What are SQLScript basics?</summary><div class="ans"><ul>
+<li>HANA's SQL extension used inside AMDP / procedures.</li>
+<li>Variables with <code>:</code> prefix – <code>lt_data = SELECT ... ; SELECT * FROM :lt_data;</code> (table variables).</li>
+<li>Declarative logic (preferred, optimized in parallel) vs imperative (IF, WHILE, FOR, cursors).</li>
+<li>Useful functions: <code>ROW_NUMBER() OVER (PARTITION BY ...)</code>, <code>RANK()</code>, <code>STRING_AGG</code>, <code>ADD_DAYS</code>, <code>CE_</code> functions (old).</li>
+<li>Client handling: must handle MANDT manually (or use <code>SESSION_CONTEXT('CLIENT')</code>).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q105.</span> What is the S/4HANA Migration Cockpit?</summary><div class="ans"><ul>
+<li>SAP's standard tool for data migration in Greenfield – replaced LSMW (LSMW not recommended in S/4).</li>
+<li>Fiori app <b>"Migrate Your Data"</b> (earlier transaction LTMC); modelling in <b>LTMOM</b>.</li>
+<li>Approaches: <b>Migrate using staging tables</b> (recommended, fill from files/DB) or direct transfer from SAP source system.</li>
+<li>Predefined migration objects (customer, supplier, material, open items, fixed assets, etc.).</li>
+<li>Steps: create project → select objects → load data → validate → map values → simulate → migrate.</li>
+<li>Custom objects / extra fields possible via LTMOM with BAPI/FM.</li>
+</ul></div></details>
+</section>
+
+<!-- 23 -->
+<section id="s23"><h2>23. Fiori, OData &amp; BTP</h2>
+<details><summary><span class="q">Q106.</span> What are SAPUI5 basics (MVC)?</summary><div class="ans"><ul>
+<li>SAPUI5 – SAP's JavaScript UI framework for Fiori apps.</li>
+<li><b>Model:</b> data – ODataModel (V2/V4), JSONModel, ResourceModel (i18n).</li>
+<li><b>View:</b> UI layout (XML view recommended).</li>
+<li><b>Controller:</b> logic – lifecycle methods <code>onInit</code>, <code>onBeforeRendering</code>, <code>onAfterRendering</code>, <code>onExit</code>.</li>
+<li><code>manifest.json</code> – app descriptor (data sources, models, routing).</li>
+<li>Data binding: property, aggregation, element; one-way / two-way.</li>
+<li>Tools: SAP Business Application Studio / VS Code with Fiori tools.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q107.</span> How do you configure an app in Fiori Launchpad?</summary><div class="ans"><ul>
+<li>Deploy app to ABAP repository (BSP application) and activate ICF service (SICF).</li>
+<li>Activate OData service (<code>/IWFND/MAINT_SERVICE</code>).</li>
+<li>Launchpad Designer / <code>/UI2/FLPD_CUST</code> (client) or <code>/UI2/FLPD_CONF</code> (cross-client): create <b>technical catalog</b> – tile + target mapping (semantic object + action).</li>
+<li>Business catalog; newer approach: <b>Spaces &amp; Pages</b> (<code>/UI2/FLPCM_CONF</code>, Manage Launchpad Spaces app).</li>
+<li>Assign catalog / space to <b>PFCG role</b> → assign role to user.</li>
+<li>Troubleshoot: <code>/IWFND/ERROR_LOG</code>, <code>/IWBEP/ERROR_LOG</code>, browser F12, <code>/UI2/FLP</code> cache clear.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q108.</span> What is SAP BTP ABAP Environment (Steampunk)?</summary><div class="ans"><ul>
+<li>ABAP Platform as a Service on SAP BTP – cloud ABAP development.</li>
+<li>Uses <b>ABAP Cloud</b> language version: only released APIs, no SAP GUI, no direct table access to SAP tables.</li>
+<li>Develop with ADT + RAP; UI with Fiori Elements.</li>
+<li><b>Embedded Steampunk:</b> same ABAP Cloud model inside S/4HANA (on-stack developer extensibility).</li>
+<li>Use case: side-by-side extensions, custom apps connected to S/4 via APIs.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q109.</span> What is abapGit / gCTS?</summary><div class="ans"><ul>
+<li><b>abapGit:</b> open-source Git client for ABAP – push/pull ABAP objects to GitHub etc.; used for version control, sharing code, moving code into BTP.</li>
+<li><b>gCTS</b> (git-enabled Change and Transport System): SAP's Git integration for transports.</li>
+<li>Helps in CI/CD for ABAP.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q110.</span> Explain OData Deep Insert, $batch and error handling.</summary><div class="ans"><ul>
+<li><b>Deep Insert:</b> create header + items in one request (e.g. sales order with items). In SEGW: redefine <code>CREATE_DEEP_ENTITY</code> in DPC_EXT; needs navigation property/association.</li>
+<li><b>$batch:</b> multiple operations in one HTTP call; changesets are atomic (all or nothing). Redefine <code>CHANGESET_BEGIN</code>/<code>CHANGESET_END</code> for custom handling.</li>
+<li><b>$expand:</b> read header with items – <code>GET_EXPANDED_ENTITYSET</code>.</li>
+<li><b>Error handling:</b> raise <code>/IWBEP/CX_MGW_BUSI_EXCEPTION</code> (business error) or <code>/IWBEP/CX_MGW_TECH_EXCEPTION</code>; add messages via message container.</li>
+<li>Function Import – custom operations (e.g. approve, reject).</li>
+<li>In RAP: deep create via EML; errors returned via <code>failed</code> and <code>reported</code> structures.</li>
+</ul></div></details>
+</section>
+
+<!-- 24 -->
+<section id="s24"><h2>24. Project, Transport &amp; Basis Topics</h2>
+<details><summary><span class="q">Q111.</span> Explain Transport Management in SAP.</summary><div class="ans"><ul>
+<li>Landscape: DEV → QAS → PRD.</li>
+<li><b>Workbench request:</b> repository objects (programs, tables, classes) – cross-client.</li>
+<li><b>Customizing request:</b> client-specific configuration.</li>
+<li>Transactions: <b>SE09/SE10</b> (Transport Organizer), <b>SE01</b>, <b>STMS</b> (import queue), <b>SCC1</b> (copy customizing between clients).</li>
+<li>Release <b>task</b> first, then the <b>request</b>.</li>
+<li>Transport of copies – move objects to QAS without releasing original request.</li>
+<li>Object list / dependency check before release to avoid import errors (RC 8 = errors, RC 4 = warnings).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q112.</span> How do you implement authorization checks?</summary><div class="ans"><ul>
+<li>Authorization object (SU21) has fields (e.g. VKORG, ACTVT).</li>
+<li>In code: <code>AUTHORITY-CHECK OBJECT 'V_VBAK_VKO' ID 'VKORG' FIELD lv_vkorg ID 'ACTVT' FIELD '03'.</code> → check <code>SY-SUBRC</code>.</li>
+<li>Roles created in <b>PFCG</b> and assigned to users (SU01).</li>
+<li><b>SU24</b> – assign default auth objects to transactions.</li>
+<li><b>SU53</b> – shows last failed authorization check; <b>STAUTHTRACE</b> / ST01 – auth trace.</li>
+<li>Transaction start check: <code>AUTHORITY-CHECK OBJECT 'S_TCODE'</code>; custom tables with S_TABU_DIS / auth group.</li>
+<li>CDS: DCL for row-level authorization.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q113.</span> How do you schedule and manage background jobs?</summary><div class="ans"><ul>
+<li><b>SM36</b> – create job (steps, start condition, periodic); <b>SM37</b> – monitor jobs.</li>
+<li>Program a job in ABAP: <code>JOB_OPEN</code> → <code>SUBMIT report VIA JOB lv_job NUMBER lv_num WITH ... AND RETURN</code> → <code>JOB_CLOSE</code>.</li>
+<li><code>SY-BATCH = 'X'</code> when running in background.</li>
+<li>Spool output in SP01.</li>
+<li>In S/4HANA: Fiori <b>Application Jobs</b> (job catalog + template, class <code>CL_APJ_*</code>) for cloud-ready jobs.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q114.</span> What is the Application Log (SLG1)?</summary><div class="ans"><ul>
+<li>Standard way to store messages/errors of custom programs and interfaces.</li>
+<li>Define object/sub-object in <b>SLG0</b>.</li>
+<li>FMs: <code>BAL_LOG_CREATE</code> → <code>BAL_LOG_MSG_ADD</code> → <code>BAL_DB_SAVE</code>; display: <code>BAL_DSP_LOG_DISPLAY</code>.</li>
+<li>View logs in <b>SLG1</b>; delete old logs with SLG2.</li>
+<li>ABAP Cloud: <code>CL_BALI_LOG</code> API.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q115.</span> What is SAP Query?</summary><div class="ans"><ul>
+<li>Tool to create reports without coding.</li>
+<li><b>SQ03</b> – user group; <b>SQ02</b> – InfoSet (tables/joins, custom fields with code); <b>SQ01</b> – query (fields, selection, output).</li>
+<li>Can generate a transaction for a query.</li>
+<li>Quick Viewer – SQVI (personal, simple).</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q116.</span> What is LSMW?</summary><div class="ans"><ul>
+<li>Legacy System Migration Workbench – data upload tool for ECC.</li>
+<li>Methods: Standard batch/direct input, Batch Input Recording, BAPI, IDoc.</li>
+<li>Steps: maintain object attributes → source structures → source fields → field mapping → specify files → read data → convert data → create batch session / IDocs → run.</li>
+<li>In S/4HANA, LSMW is not recommended – use <b>Migration Cockpit</b> instead.</li>
+</ul></div></details>
+</section>
+
+<!-- 25 -->
+<section id="s25"><h2>25. HR Closing Round</h2>
+<details><summary><span class="q">Q117.</span> What are your strengths and weaknesses?</summary><div class="ans"><ul>
+<li><b>Strengths:</b> strong debugging, quick learner (S/4HANA, RAP), good communication with functional team.</li>
+<li><b>Weakness (honest + improving):</b> "Earlier I spent too long perfecting code; now I time-box and discuss early with the team."</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q118.</span> How do you handle pressure / tight deadlines in go-live?</summary><div class="ans"><ul>
+<li>Prioritise critical defects first (P1/P2).</li>
+<li>Communicate status clearly with lead and functional consultants.</li>
+<li>Give a real example from hypercare / go-live.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q119.</span> Why should we hire you?</summary><div class="ans"><ul>
+<li>Hands-on experience in both classic ABAP and S/4HANA development (CDS, AMDP, OData, RAP).</li>
+<li>Understanding of business process (SD/MM/FI flow).</li>
+<li>Can deliver end-to-end RICEFW objects independently.</li>
+<li>Keen to grow with company on S/4HANA and BTP.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q120.</span> What is your expected CTC and notice period?</summary><div class="ans"><ul>
+<li>Research market range for your experience before interview.</li>
+<li>Answer: "As per industry standard for my skill set; currently X LPA, expecting a reasonable hike, but open to discussion."</li>
+<li>Mention notice period clearly and if it is negotiable.</li>
+</ul></div></details>
+
+<details><summary><span class="q">Q121.</span> Do you have any questions for us?</summary><div class="ans"><ul>
+<li>"Is the project Greenfield, Brownfield or Bluefield S/4HANA?"</li>
+<li>"Which version – On-Premise, RISE or Public Cloud?"</li>
+<li>"Do you use RAP / BTP for new development?"</li>
+<li>"What does the team structure and growth path look like?"</li>
+</ul>
+<div class="tip"><b>Tip:</b> Hamesha 1–2 questions zaroor pucho – isse interest dikhta hai.</div></div></details>
+</section>
+
+<footer>Best of luck for your interview! 🚀</footer>
+</div>
+<script>
+function toggleAll(open){document.querySelectorAll('details').forEach(d=>d.open=open);}
+</script>
+</body>
+</html>
