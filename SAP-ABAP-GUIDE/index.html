@@ -92,6 +92,7 @@ summary{cursor:pointer;font-weight:600}
 <li>Part 5: Enhancements, Interfaces (BDC/BAPI/IDoc/RFC/OData), Jobs, Authorization etc.</li>
 <li>Part 6: Performance + S/4HANA modern ABAP (CDS, AMDP, RAP, ABAP Cloud)</li>
 <li>Part 7: Functional tables, Tcode cheat sheet, Interview Q&amp;A, Projects</li>
+<li>Part 8: Deep dives – Web Dynpro, BOPF, forms, workflow, RAP advanced, HCM, middleware, BTP, archiving, security, exercises with solutions, diagrams</li>
 </ol>
 </section>
 
@@ -2717,6 +2718,1135 @@ READ ENTITIES OF zr_travel ENTITY travel ALL FIELDS WITH VALUE #( ( TravelUUID =
 <div class="note ok"><b class="l">🎯 Last tip:</b> ABAP seekhne ka sabse tez tarika = <b>roz kuch likho + debug karo + standard code padho</b>. ABAPDOCU examples run karo, har naya syntax khud type karo. Koi bhi topic mein doubt ho to bolo – main usko aur detail mein, example ke saath samjha dunga.</div>
 </section>
 
+
+<div class="part" id="p8" data-nav="PART 8 – Deep Dives (Extra Topics)">
+<h2>PART 8 — Deep Dives: Jo Topics Pehle Missing The</h2><p>Web Dynpro, BOPF, forms, workflow, RAP advanced, HCM, middleware, BTP, security, exercises, diagrams</p>
+</div>
+
+<section class="topic" id="webdynpro" data-lv="a">
+<h2>56. Web Dynpro ABAP (WDA) &amp; FPM <span class="lv a">ADVANCED</span><span class="tag ecc">ECC</span><span class="tag both">legacy in S/4</span></h2>
+<ul>
+<li><b>Web Dynpro ABAP</b> = SAP ka server-side, browser based UI framework (MVC). ECC mein HCM ESS/MSS, SRM, CRM, MDG aur kai standard apps isi mein hain. S/4 mein naya UI = Fiori, lekin existing WDA apps chalte rehte hain.</li>
+<li>Tool: <b>SE80 → Web Dynpro Comp./Intf.</b> ya <b>SE24-like WD builder</b>. Run: <code>/nwbc</code> / URL <code>/sap/bc/webdynpro/sap/&lt;app&gt;</code> (SICF service active hona chahiye).</li>
+</ul>
+<h3>Architecture (MVC)</h3>
+<table><tr><th>Part</th><th>Role</th></tr>
+<tr><td><b>Web Dynpro Component</b></td><td>Reusable unit; contains views, windows, controllers</td></tr>
+<tr><td><b>View</b></td><td>UI layout (UI elements: InputField, Button, Table, TabStrip, Group, TransparentContainer) + view controller + context</td></tr>
+<tr><td><b>Window</b></td><td>Views ko contain karta hai; <b>Plugs</b> (Inbound / Outbound) se navigation</td></tr>
+<tr><td><b>Controllers</b></td><td><b>Component controller</b> (global), <b>Window controller</b>, <b>View controller</b>, <b>Custom controller</b></td></tr>
+<tr><td><b>Context</b></td><td>Data hierarchy (nodes + attributes). UI elements ko <b>data binding</b> se bind karte hain. <b>Context mapping</b> se view ↔ component controller data share.</td></tr>
+<tr><td><b>Application</b></td><td>URL-launchable entry (Web Dynpro Application)</td></tr>
+<tr><td><b>Events &amp; Actions</b></td><td>UI event → <b>Action handler</b> <code>onaction_&lt;name&gt;</code></td></tr></table>
+<h3>Controller hooks (lifecycle)</h3>
+<table><tr><th>Method</th><th>When</th></tr>
+<tr><td><code>WDDOINIT</code></td><td>Controller first created</td></tr>
+<tr><td><code>WDDOBEFOREACTION</code></td><td>Before every action handler</td></tr>
+<tr><td><code>WDDOAFTERACTION</code></td><td>After action</td></tr>
+<tr><td><code>WDDOMODIFYVIEW</code></td><td>Dynamically UI elements add/modify (first_time flag)</td></tr>
+<tr><td><code>WDDOEXIT</code></td><td>Controller destroyed</td></tr>
+<tr><td><code>WDDOONOPEN / WDDOONCLOSE</code> (windows)</td><td>Window lifecycle</td></tr></table>
+<pre><code>METHOD wddoinit.
+  " Fill context node SALES_ORDERS
+  DATA(lo_node) = wd_context-&gt;get_child_node( name = wd_this-&gt;wdctx_sales_orders ).
+  SELECT vbeln, erdat, netwr FROM vbak UP TO 50 ROWS INTO TABLE @DATA(lt).
+  lo_node-&gt;bind_table( new_items = lt set_initial_elements = abap_true ).
+ENDMETHOD.
+
+METHOD onactionrefresh.                 " button action
+  DATA(lo_node) = wd_context-&gt;get_child_node( wd_this-&gt;wdctx_sales_orders ).
+  lo_node-&gt;get_static_attributes_table( IMPORTING table = DATA(lt) ).
+  " read one attribute from lead selection
+  DATA(lo_el) = lo_node-&gt;get_element( ).
+  lo_el-&gt;get_attribute( EXPORTING name = 'VBELN' IMPORTING value = DATA(lv_v) ).
+  " messages
+  wd_comp_controller-&gt;get_message_manager( )-&gt;report_success( 'Done' ).
+ENDMETHOD.
+
+" Navigation: fire outbound plug
+wd_this-&gt;fire_to_next_plg( ).</code></pre>
+<h3>Key concepts</h3>
+<ul>
+<li><b>Context node cardinality</b>: 0..1, 1..1, 0..n, 1..n; <b>Selection cardinality</b>; <b>Lead selection</b>; <b>Supply function</b> (lazy data fill).</li>
+<li><b>Table UI element</b>: columns + cell editors; <b>ALV component</b> <code>SALV_WD_TABLE</code> (reuse via Component Usage). Use <code>cl_salv_wd_config_table</code> to configure.</li>
+<li><b>Component usage</b>: doosre WD component ka reuse. <b>Interface controller</b> methods expose.</li>
+<li><b>Input help</b>: Search help / OVS (Object Value Selector) / Dropdown by Key.</li>
+<li><b>Dynamic programming</b>: <code>cl_wd_*</code> classes to create UI elements at runtime in <code>WDDOMODIFYVIEW</code>.</li>
+<li><b>Configuration</b>: <b>Application configuration</b> (<code>SE80</code> / <code>WD_ANALYZE_CONFIG_USER</code>, <code>WDCC</code>), <b>personalization</b>, <b>Component configuration</b>. Enhance std WD via <b>Enhancement Implementation</b> in views/controllers (no modification).</li>
+<li><b>FPM (Floorplan Manager)</b>: configuration based floorplans: <b>GAF</b> (Generic App Framework), <b>OVP</b> (Overview Page), <b>OIF</b> (Object Instance Floorplan), <b>Quick Activity</b>. Tool: <code>FPM_WB</code> (Floorplan Manager Workbench); feeder classes implement <code>IF_FPM_GUIBB_*</code> (GUIBBs: Form, List, Tabbed, Launchpad).</li>
+<li><b>Debug WDA</b>: external breakpoint / <code>WD_DEBUG</code> (Ctrl+Shift+Alt+H in app – WD debug options), <code>SE80</code> hot keys, <code>/h</code> not enough in browser → use external breakpoint.</li>
+<li><b>Tcodes</b>: <code>SE80</code>, <code>WDYID</code>, <code>SICF</code>, <code>WD_TRACETOOL</code>, <code>SOAMANAGER</code> (service WD).</li>
+</ul>
+<div class="note s4"><b class="l">S/4:</b> New development Fiori Elements/RAP me karo. WDA sirf maintenance / enhancement ke liye (ESS/MSS, MDG UI, Fiori launches as "Web Dynpro ABAP" tile via <b>Launchpad Content</b> type "SAP Fiori Launchpad → App Type: WDA").</div>
+</section>
+
+<section class="topic" id="bopf" data-lv="a">
+<h2>57. BOPF (Business Object Processing Framework) <span class="lv a">ADVANCED</span><span class="tag both">ECC EhP5+ &amp; S/4</span></h2>
+<ul>
+<li>BOPF = OO framework to model <b>Business Objects</b> (BO) with consistent <b>transaction handling, lock, authority, buffering, change tracking</b>. SAP ke kai S/4 standard BOs (Business Partner, Service Order, Foundation Objects) aur SAP Fiori "Manage..." apps BOPF/RAP ke upar hain.</li>
+<li>Tools: <b>BOBX</b> (BO Builder), <b>BOBT</b> (Test UI).</li>
+</ul>
+<h3>BO model</h3>
+<table><tr><th>Element</th><th>Meaning</th></tr>
+<tr><td><b>Node</b></td><td>Entity (root + child). Each node has <b>Data (combined structure)</b>, DB table persistency.</td></tr>
+<tr><td><b>Attributes</b></td><td>Fields</td></tr>
+<tr><td><b>Association</b></td><td>Relation: Composition (parent-child), Cross-BO, Specialization</td></tr>
+<tr><td><b>Determination</b></td><td>Auto-calculate/ fill when triggered (before save/ after modify / derive instance)</td></tr>
+<tr><td><b>Validation</b></td><td>Check consistency (action validation / consistency validation)</td></tr>
+<tr><td><b>Action</b></td><td>Business operation (e.g. "Release")</td></tr>
+<tr><td><b>Query</b></td><td>Select instances (by criteria)</td></tr>
+<tr><td><b>Alternative key</b></td><td>Non-primary access</td></tr></table>
+<h3>Interfaces (important classes)</h3>
+<pre><code>" Service manager – CRUD via BOPF
+DATA(lo_svc) = /bobf/cl_tra_serv_mgr_factory=&gt;get_service_manager( zif_my_bo_c=&gt;sc_bo_key ).
+DATA(lo_txn) = /bobf/cl_tra_trans_mgr_factory=&gt;get_transaction_manager( ).
+
+" Create (modify)
+DATA lt_mod TYPE /bobf/t_frw_modification.
+DATA lr_root TYPE REF TO zif_my_bo_c=&gt;ty_root.
+lr_root = NEW #( ). lr_root-&gt;name = 'Test'.
+APPEND VALUE #( node = zif_my_bo_c=&gt;sc_node-root key = /bobf/cl_frw_factory=&gt;get_new_key( )
+                change_mode = /bobf/if_frw_c=&gt;sc_modify_create data = lr_root ) TO lt_mod.
+lo_svc-&gt;modify( EXPORTING it_modification = lt_mod IMPORTING eo_change = DATA(lo_chg) eo_message = DATA(lo_msg) ).
+
+" Retrieve
+lo_svc-&gt;retrieve( EXPORTING iv_node_key = zif_my_bo_c=&gt;sc_node-root it_key = lt_keys
+                  IMPORTING et_data = lt_roots ).
+" Query
+lo_svc-&gt;query( EXPORTING iv_query_key = zif_my_bo_c=&gt;sc_query-root-select_all IMPORTING et_key = lt_keys ).
+" Action
+lo_svc-&gt;do_action( EXPORTING iv_act_key = zif_my_bo_c=&gt;sc_action-root-release it_key = lt_keys ).
+" Save / Commit
+lo_txn-&gt;save( IMPORTING ev_rejected = DATA(lv_rej) eo_message = lo_msg ).</code></pre>
+<ul>
+<li>Determination/Validation/Action <b>implementation classes</b> inherit <code>/BOBF/CL_LIB_D_SUPERCL_SIMPLE</code>, <code>/BOBF/CL_LIB_V_SUPERCL_SIMPLE</code>, <code>/BOBF/CL_LIB_A_SUPERCL_SIMPLE</code>; context <code>io_read</code> / <code>io_modify</code> use.</li>
+<li><b>Enhance SAP BO</b>: BOBX → Enhance (append node/attribute/determination) – same as extending S/4 BP-related BOs.</li>
+<li><b>Fiori Smart Business / FPM</b> integration: BOPF + FPM (OIF) + <b>Fiori UI via BOPF-OData (SADL)</b> earlier; ab RAP.</li>
+</ul>
+<div class="note tip"><b class="l">Interview:</b> BOPF vs RAP: BOPF = older framework (config-heavy, BOBX), RAP = new (CDS + BDEF + code), cloud-ready, draft-first. Existing BOPF BOs ko RAP se consume kar sakte ho (RAP BO wrapper: unmanaged + BOPF calls) transition ke time.</div>
+</section>
+
+<section class="topic" id="forms-deep" data-lv="i">
+<h2>58. SAPscript Code &amp; Adobe Forms Design (Deep Dive) <span class="lv i">INTERMEDIATE</span><span class="tag both">BOTH</span></h2>
+<h3>SAPscript – print program pattern</h3>
+<pre><code>CALL FUNCTION 'OPEN_FORM'
+  EXPORTING form = 'ZINV_FORM' language = sy-langu device = 'PRINTER' dialog = 'X'
+            options = ls_options
+  EXCEPTIONS canceled = 1 device = 2 form = 3 OTHERS = 4.
+
+CALL FUNCTION 'START_FORM' EXPORTING form = 'ZINV_FORM'.      " optional if multiple forms
+
+CALL FUNCTION 'WRITE_FORM'
+  EXPORTING element = 'HEADER'  window = 'HEADER'  type = 'TOP'.      " TOP / BODY / BOTTOM
+LOOP AT lt_items INTO ls_item.
+  CALL FUNCTION 'WRITE_FORM' EXPORTING element = 'ITEM_LINE' window = 'MAIN'.
+ENDLOOP.
+CALL FUNCTION 'WRITE_FORM' EXPORTING element = 'TOTAL' window = 'MAIN'.
+
+CALL FUNCTION 'CLOSE_FORM' IMPORTING result = ls_result TABLES otfdata = lt_otf.
+" Form layout (SE71): Window MAIN, Elements:  /E ITEM_LINE  → ,,&amp;LS_ITEM-MATNR&amp;,,&amp;LS_ITEM-MENGE&amp;
+" Symbols: &amp;VAR&amp;, &amp;VAR+5(3)&amp;, &amp;VAR(10)&amp;, &amp;VAR(Z)&amp;(no leading zero) ; Commands: /: IF … /: ENDIF, /: INCLUDE, /: NEW-PAGE, /: PROTECT
+" Standard text: INCLUDE &amp;NAME&amp; OBJECT TEXT ID ST. Page next: Page attribute → Next page. Print program → TNAPR (NACE).</code></pre>
+<ul>
+<li>SAPscript elements: <b>Paragraph format</b>, <b>Character format</b>, <b>Tabs</b>, <b>Boxes/Lines/Shading</b> (<code>/: BOX</code>), <b>Graphics</b> (SE78 + <code>/: BITMAP</code>), <b>Headers</b> (Letterhead / Logo), <b>Translations</b> (SE63).</li>
+<li>Change std form → copy to Z (SE71 → Utilities → Copy from client), assign in NACE processing routine.</li>
+</ul>
+<h3>Adobe Forms – design walk-through</h3>
+<ol>
+<li><b>SFP</b> → Create <b>Interface</b> (Import: structures, tables; Global data; Initialization code; Code initialization / form routines).</li>
+<li>Create <b>Form</b> → assign Interface → <b>Context</b> tab (drag fields from interface to context nodes) → <b>Layout</b> (Adobe LiveCycle Designer): Master page, Body page, Subform (flow content: Positioned / Flowed), Table with <b>binding</b> (<code>$record.item[*]</code>), Text field, Barcode, Image, Page numbers (<code>Page N of M</code> via script), Conditional break (page break before/after).</li>
+<li><b>Binding</b>: Object palette → Binding → Normal / Global / Data connection. Tables: header row, body row (repeat for each data item), footer row, <b>Subform "Repeat"</b> → Min 0, Max -1.</li>
+<li><b>FormCalc / JavaScript</b> for formatting totals, hide/ show fields (<code>presence = "hidden"</code>), dynamic address blocks.</li>
+<li><b>Test</b> in SFP (F8) with test data (XML): Test → Preview. <b>XML data</b> from <code>FP_GET_DATA</code> / generated XML; <b>Print Layout</b> vs <b>Interactive</b> (Interactive forms: fillable fields, submit via Web Dynpro / Fiori).</li>
+<li><b>ADS (Adobe Document Services)</b> configuration: SM59 ADS RFC (<code>ADS</code>), Java stack (ECC) / <b>cloud ADS</b> (BTP Forms service) in S/4; <code>SPAD</code> for output device (PDF printer).</li>
+</ol>
+<pre><code>" PDF generation + email
+DATA ls_outpar TYPE sfpoutputparams.
+ls_outpar-nodialog = abap_true. ls_outpar-preview = abap_false. ls_outpar-getpdf = abap_true. ls_outpar-dest = 'LP01'.
+CALL FUNCTION 'FP_JOB_OPEN' CHANGING ie_outputparams = ls_outpar EXCEPTIONS OTHERS = 1.
+DATA(ls_docpar) = VALUE sfpdocparams( langu = sy-langu country = 'IN' ).
+CALL FUNCTION lv_fn EXPORTING /1bcdwb/docparams = ls_docpar is_header = ls_head it_items = lt_items
+  IMPORTING /1bcdwb/formoutput = DATA(ls_out) EXCEPTIONS usage_error = 1 system_error = 2 internal_error = 3 OTHERS = 4.
+CALL FUNCTION 'FP_JOB_CLOSE'.
+" ls_out-pdf (XSTRING) → BCS attachment (add_attachment with SCMS_XSTRING_TO_BINARY)</code></pre>
+<table><tr><th>Smartforms</th><th>Adobe Forms</th></tr>
+<tr><td>Output: SAPscript/ OTF / PDF via conversion</td><td>PDF directly (print + interactive)</td></tr>
+<tr><td>Layout in SAP only</td><td>Adobe LiveCycle Designer (Windows tool)</td></tr>
+<tr><td>No ADS needed</td><td>ADS required</td></tr>
+<tr><td>Strategic status: maintenance</td><td>Strategic: forms (S/4 Output Mgmt, Cloud forms)</td></tr></table>
+</section>
+
+<section class="topic" id="alv-deep" data-lv="a">
+<h2>59. ALV Advanced: Editable ALV, Header, Tree, Events (Working Example) <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<h3>Full OO ALV (editable, toolbar button, event handling) in module pool/report</h3>
+<pre><code>REPORT zalv_editable.
+CLASS lcl_events DEFINITION.
+  PUBLIC SECTION.
+    METHODS on_data_changed FOR EVENT data_changed OF cl_gui_alv_grid
+        IMPORTING er_data_changed e_onf4 e_onf4_before e_onf4_after.
+    METHODS on_toolbar FOR EVENT toolbar OF cl_gui_alv_grid IMPORTING e_object e_interactive.
+    METHODS on_user_cmd FOR EVENT user_command OF cl_gui_alv_grid IMPORTING e_ucomm.
+    METHODS on_hotspot FOR EVENT hotspot_click OF cl_gui_alv_grid IMPORTING e_row_id e_column_id.
+ENDCLASS.
+
+DATA: gt_data TYPE STANDARD TABLE OF zemp WITH EMPTY KEY,
+      go_grid TYPE REF TO cl_gui_alv_grid, go_cont TYPE REF TO cl_gui_custom_container,
+      go_evt  TYPE REF TO lcl_events.
+
+CLASS lcl_events IMPLEMENTATION.
+  METHOD on_data_changed.
+    LOOP AT er_data_changed-&gt;mt_good_cells INTO DATA(ls_cell).
+      IF ls_cell-fieldname = 'SAL' AND ls_cell-value &lt; 0.
+        er_data_changed-&gt;add_protocol_entry( i_msgid = 'ZMSG' i_msgty = 'E' i_msgno = '001'
+            i_fieldname = ls_cell-fieldname i_row_id = ls_cell-row_id ).
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+  METHOD on_toolbar.
+    APPEND VALUE #( butn_type = 3 ) TO e_object-&gt;mt_toolbar.                          " separator
+    APPEND VALUE #( function = 'SAVE' icon = icon_system_save text = 'Save' quickinfo = 'Save' )
+      TO e_object-&gt;mt_toolbar.
+  ENDMETHOD.
+  METHOD on_user_cmd.
+    CASE e_ucomm.
+      WHEN 'SAVE'.
+        go_grid-&gt;check_changed_data( ).                       " pushes screen edits into itab
+        MODIFY zemp FROM TABLE gt_data.
+        MESSAGE 'Saved' TYPE 'S'.
+    ENDCASE.
+  ENDMETHOD.
+  METHOD on_hotspot. READ TABLE gt_data INTO DATA(ls) INDEX e_row_id-index. ENDMETHOD.
+ENDCLASS.
+
+MODULE status_0100 OUTPUT.
+  SET PF-STATUS 'MAIN'.
+  IF go_grid IS INITIAL.
+    go_cont = NEW #( container_name = 'CC_ALV' ).               " custom control name in screen 0100
+    go_grid = NEW #( i_parent = go_cont ).
+    go_evt  = NEW #( ).
+    SET HANDLER go_evt-&gt;on_data_changed go_evt-&gt;on_toolbar go_evt-&gt;on_user_cmd go_evt-&gt;on_hotspot FOR go_grid.
+    go_grid-&gt;register_edit_event( i_event_id = cl_gui_alv_grid=&gt;mc_evt_modified ).   " fire on Enter / cell change
+
+    DATA(lt_fcat) = VALUE lvc_t_fcat( ( fieldname = 'ID'  key = abap_true ) ( fieldname = 'NAME' edit = abap_true )
+                                      ( fieldname = 'SAL' edit = abap_true ref_table = 'ZEMP' ref_field = 'SAL' ) ).
+    DATA(ls_layout) = VALUE lvc_s_layo( zebra = abap_true cwidth_opt = abap_true sel_mode = 'A' ).
+    go_grid-&gt;set_table_for_first_display( EXPORTING is_layout = ls_layout CHANGING it_outtab = gt_data it_fieldcatalog = lt_fcat ).
+  ELSE.
+    go_grid-&gt;refresh_table_display( is_stable = VALUE #( row = 'X' col = 'X' ) ).
+  ENDIF.
+ENDMODULE.</code></pre>
+<h3>Tips &amp; other ALV features</h3>
+<ul>
+<li><b>Dropdown in cell</b>: <code>set_drop_down_table( )</code> + fieldcat <code>drdn_hndl</code>, <code>drdn_alias</code>. <b>Button in cell</b>: style <code>cl_gui_alv_grid=&gt;mc_style_button</code>. <b>Disable cell</b>: <code>mc_style_disabled</code> via <code>stylefname</code>.</li>
+<li><b>Get selected rows</b>: <code>go_grid-&gt;get_selected_rows( IMPORTING et_index_rows = DATA(lt_rows) )</code>; <b>Set selected</b>: <code>set_selected_rows</code>. <b>Current cell</b>: <code>get_current_cell</code>.</li>
+<li><b>ALV Header (CL_DD_DOCUMENT)</b>: <code>top-of-page</code> event: <code>NEW cl_dd_document( )-&gt;add_text( text = 'Title' sap_style = cl_dd_area=&gt;heading )</code> → <code>display_document( parent = container )</code> (splitter container top row).</li>
+<li><b>F4 help in ALV cell</b>: <code>register_f4_for_fields</code> + <code>onf4</code> event + <code>er_event_data-&gt;m_event_handled = 'X'</code>.</li>
+<li><b>Colors</b>: row = layout <code>info_fname</code> ('C710'), cell = <code>ctab_fname</code> (<code>lvc_t_scol</code>).</li>
+<li><b>Variants</b>: <code>is_variant = VALUE disvariant( report = sy-repid )</code> + <code>i_save = 'A'</code>.</li>
+<li><b>Tree ALV</b>: <code>CL_GUI_ALV_TREE</code> (hierarchy header + <code>add_nodes_and_items</code>) or <code>CL_SALV_TREE</code> (simple). <b>Hierarchical ALV</b>: <code>REUSE_ALV_HIERSEQ_LIST_DISPLAY</code> (header+item) / <b>Block ALV</b> (<code>REUSE_ALV_BLOCK_LIST_INIT/APPEND/DISPLAY</code>). <b>Hashed ALV with SALV</b>: <code>CL_SALV_HIERSEQ_TABLE</code>.</li>
+<li><b>SALV in container</b>: <code>cl_salv_table=&gt;factory( EXPORTING r_container = go_cont container_name = 'CC_ALV' ... )</code>; SALV editable limited (use <code>CL_SALV_TABLE</code> + <code>cl_gui_alv_grid</code> by reflection <code>get_grid( )</code> hack – avoid).</li>
+<li><b>Large data</b>: ALV IDA (DB paging) / <code>CL_SALV_GUI_TABLE_IDA</code> + <code>cl_salv_ida_calc_field_handler</code>.</li>
+</ul>
+</section>
+
+<section class="topic" id="tmg-events" data-lv="i">
+<h2>60. Table Maintenance Events, Dynamic Check &amp; View Clusters <span class="lv i">INTERMEDIATE</span><span class="tag both">BOTH</span></h2>
+<ul>
+<li><b>SM30 events</b>: SE11/SE54 → Environment → <b>Modification → Events</b>. Event number → FORM name (inside generated function group's <b>include <code>LZ&lt;FG&gt;F01</code></b> ya custom include).</li>
+</ul>
+<table><tr><th>Event</th><th>Use</th></tr>
+<tr><td>01</td><td>Before saving data in the database – set audit fields (created by/on)</td></tr>
+<tr><td>02</td><td>After saving</td></tr>
+<tr><td>03</td><td>Before deleting display</td></tr>
+<tr><td>05</td><td>Creating a new entry – default values</td></tr>
+<tr><td>06</td><td>After reading from DB</td></tr>
+<tr><td>07</td><td>Before display</td></tr>
+<tr><td>21</td><td>Fill hidden fields (before save for each row)</td></tr>
+<tr><td>22</td><td>Fill hidden fields (before display)</td></tr>
+<tr><td>26 / 27 / 28</td><td>Transport related checks</td></tr>
+<tr><td>AA / AB</td><td>Before / after each change</td></tr></table>
+<pre><code>" Event 01 – before save: set changed-by/on for each changed row
+FORM before_save.
+  DATA: ls_total TYPE zemp_tmg.             " structure of total table
+  FIELD-SYMBOLS &lt;fs_total&gt; TYPE any.
+  LOOP AT total.
+    IF &lt;action&gt; = 'U' OR &lt;action&gt; = 'N'.      " U updated, N new, D deleted
+      ls_total = total.
+      ls_total-changed_by = sy-uname. ls_total-changed_on = sy-datum.
+      total = ls_total.
+      MODIFY total.
+      READ TABLE extract WITH KEY &lt;vim_xtotal_key&gt;.
+      IF sy-subrc = 0. extract = total. MODIFY extract INDEX sy-tabix. ENDIF.
+    ENDIF.
+  ENDLOOP.
+ENDFORM.</code></pre>
+<ul>
+<li>Tables: <code>TOTAL</code> (all entries), <code>EXTRACT</code> (displayed), field symbol <code>&lt;ACTION&gt;</code> (N/U/D/X), <code>&lt;VIM_xtotal_key&gt;</code>, <code>VIM_TOTAL_STRUCT</code>.</li>
+<li><b>Maintenance dialog</b>: 1-step (single screen list) vs 2-step (overview + detail). <b>Authorization group</b> (TDDAT) + auth object <code>S_TABU_DIS</code>; call <code>VIEW_MAINTENANCE_CALL</code> from your code to open SM30 view with <code>action = 'U'</code>.</li>
+<li><b>Dynamic transport</b>: SM30 → Table view → Transport; <b>Customizing request</b> prompt ya <b>Cross-client</b> tables. <b>Client copy</b> (SCC1) of tables depends on delivery class.</li>
+<li><b>Dependent views / View Clusters</b> (SM34): multiple related views (header-items) in one tree-like maintenance (VCLDIR table, <code>VIEWCLUSTER_MAINTENANCE_CALL</code>). <b>Events</b> in view cluster (VCL_LVEV).</li>
+<li><b>Regenerating</b> TMG if table changes: SE11 → TMG → <b>Create/Change</b> → regenerate; for changed screens use <b>SE54</b> (Generated Objects).</li>
+<li><b>Current-technology alternative (S/4 / cloud)</b>: <b>RAP generator</b> or <b>"Maintain Business Configuration" (SM30 replacement apps)</b> via <b>Business Configuration Maintenance Objects</b> (ADT: Business Configuration), key user "Custom Business Objects".</li>
+</ul>
+</section>
+
+<section class="topic" id="nace" data-lv="i">
+<h2>61. Output Determination (NACE) Step-by-Step <span class="lv i">INTERMEDIATE</span><span class="tag ecc">ECC</span><span class="tag s4">S/4 on-prem compat</span></h2>
+<p>Condition technique use hota hai: <b>Procedure → Output Type → Access Sequence → Condition table → Condition record</b>.</p>
+<ol>
+<li><b>NACE</b> → Application (V1 sales, V2 shipping, V3 billing, EF purchase order, EV purchase contracts, ME, MR etc.).</li>
+<li><b>Output Types</b> (e.g. <code>ZBA00</code> copy of <code>BA00</code>): <b>General data</b> (access sequence, access to conditions, multiple issuing), <b>Default values</b> (Dispatch time: 1 send with periodically scheduled job / 2 with application own job / 3 send immediately; Transmission medium: 1 print, 2 fax, 5 external send, 6 EDI, 7 simple mail, 8 special function, A distribution, T tasks), <b>Time</b>, <b>Storage system</b>, <b>Print</b>, <b>Mail title and texts</b>, <b>Partner functions</b> (SP, SH, BP…).</li>
+<li><b>Processing routines</b> (button): Medium (1 print) → <b>Program</b> (<code>ZSD_INVOICE_PRINT</code>), <b>FORM routine</b> (<code>ENTRY</code>), <b>Form name</b> (<code>ZSF_INVOICE</code>), <b>Form type</b> (SAPscript / Smartform / PDF-based).</li>
+<li><b>Access Sequence</b> (<code>V/07</code>) → define accesses (<b>condition tables</b> like Sales Org / Customer / Doc type).</li>
+<li><b>Output Determination Procedure</b> (e.g. <code>V10000</code>) → assign output types (steps with requirement routine).</li>
+<li><b>Assign procedure</b> to document type (sales doc type: SPRO → Output Control → Output Determination → Assign...).</li>
+<li><b>Condition records</b>: tcodes <code>VV11/VV12/VV13</code> (Sales), <code>VV21</code> (Delivery), <code>VV31</code> (Billing), <code>MN04/MN05</code> (PO via NACE), <code>MN01..</code>. <b>Output status</b>: table <code>NAST</code>.</li>
+<li>Test: document change → <b>Header → Output → Print Preview</b>; <b>repeat output</b> (RSNAST00 in background / tcode <code>VF31</code>, <code>V.31</code>).</li>
+</ol>
+<pre><code>" Print program skeleton (called by NACE) – ENTRY routine
+FORM entry USING return_code TYPE i us_screen TYPE c.
+  CLEAR return_code.
+  " NAST structure available (nast-objky = doc number, nast-kschl = output type, nast-kappl = app)
+  PERFORM get_data USING nast-objky.
+  PERFORM call_smartform.
+  IF sy-subrc &lt;&gt; 0. return_code = 1. ELSE. return_code = 0. ENDIF.   " 0 = processed OK
+ENDFORM.
+" Standard print programs: SD invoice RLB_INVOICE, delivery RLE_DELNOTE, order conf. RVADOR01, PO SAPFM06P (form routine ENTRY_NEU).</code></pre>
+<ul>
+<li><b>Debug output</b>: NACE → print program → set breakpoint in ENTRY, or set <code>NAST</code> record in <code>V.31</code>, or use <b>output control screen</b> "Processing log" (<code>NAST-VSTAT</code>).</li>
+<li><b>Requirement routine</b> (VOFM): reuse to restrict when output type determined (e.g. only for domestic customers).</li>
+<li><b>Custom partner function / email address</b> via determination (BAdI <code>ME_PO_OUT_PROCESS</code> etc.).</li>
+</ul>
+<div class="note s4"><b class="l">S/4 new output management:</b> New <b>BRF+ Output Parameter Determination</b>, Fiori app <b>Manage Output Items / Output Request</b>, <b>Adobe form template</b> in <b>Form Template Store</b> (PDF form + CDS data source). Config: <code>SPRO → Cross-Application → Output Control</code>. On-prem S/4: choose (per application) NAST or new framework; switch via <b>Output Control Management</b> settings. Cloud Public: only new.</div>
+</section>
+
+<section class="topic" id="workflow-deep" data-lv="a">
+<h2>62. SAP Business Workflow – Practical Build (SWDD) <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<p><b>Example requirement:</b> Custom request (table ZREQ) create → manager approval → approve/reject → status update + mail.</p>
+<ol>
+<li><b>Business object / class</b>: ABAP class <code>ZCL_REQ</code> implementing <code>IF_WORKFLOW</code> (+ <code>BI_PERSISTENT</code>, <code>BI_OBJECT</code>) <i>or</i> BOR object (SWO1) with key field, attributes, methods (approve, reject, display), events (CREATED).</li>
+<li><b>Task</b> (PFTC): Standard task (TS) = single step; Workflow template (WS) = process. Assign <b>method</b> (display / approve) + <b>container</b> elements (REQ_ID).</li>
+<li><b>Agent assignment</b>: Possible agents (role / position / org unit / user); <b>Responsible agent</b> via <b>Rule</b> (PFAC – resolve by function module / org structure) → e.g. manager of requester.</li>
+<li><b>Workflow Builder (SWDD)</b>: Steps: Start event → <b>User decision</b> (Approve / Reject) → Condition → <b>Background step</b> (update status via method) → <b>Send mail</b> step → End. Use <b>binding</b> (workflow container ↔ task container). <b>Deadlines</b> (requested start/end, latest end) → escalation.</li>
+<li><b>Trigger event</b>: In your create program: <code>cl_swf_evt_event=&gt;raise( im_objcateg = 'CL' im_objtype = 'ZCL_REQ' im_event = 'CREATED' im_objkey = lv_key )</code> (class) / <code>SWE_EVENT_CREATE</code> (BOR) → <code>COMMIT WORK</code>.</li>
+<li><b>Event linkage</b> (SWE2): Object type + event → receiver type (workflow template) → <b>Receiver function module / Check FM</b>, <b>Enabled</b> flag.</li>
+<li><b>Test</b>: SWUS (test workflow), <b>SWI1</b> (work items by task), <b>SWI2_FREQ</b> (error work items), <b>SWPR</b> (restart workflow after error), <b>SWIA</b> (administrator), <b>SWEL</b> (event trace) / <b>SWU2</b> (error handling), <b>SBWP</b> (Business Workplace inbox), <b>SWDD → Workflow log</b>.</li>
+</ol>
+<pre><code>CLASS zcl_req DEFINITION PUBLIC CREATE PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES: bi_persistent, bi_object, if_workflow.
+    DATA mv_id TYPE zreq-req_id.
+    METHODS approve. METHODS reject.
+    EVENTS created.                                  " BOR-like event
+  ...
+ENDCLASS.
+" bi_object~default_attribute_value, bi_object~release, bi_persistent~find_by_lpor, ~lpor, ~refresh – boilerplate (copy from standard class e.g. CL_SWF_FORMABSENC)</code></pre>
+<ul>
+<li><b>Workflow container</b>: <code>_WI_OBJECT_ID</code>, <code>_WF_INITIATOR</code>, custom elements. <b>Expression bindings</b>: <code>&amp;REQ.REQ_ID&amp;</code>.</li>
+<li><b>Release strategies</b> (PO/PR approvals via ME28/ME29N) = config based, uses standard workflow templates behind the scenes. BAdI <code>ME_RELEASE_CREATE</code>/ <code>ME_PROCESS_PO_CUST</code>.</li>
+<li><b>Substitutes</b>: SWDS/ SU01 → Substitution. <b>Forward</b> work item (inbox). <b>Ad-hoc agent</b> (<code>SWL</code>).</li>
+<li><b>Flexible workflow (S/4)</b>: Fiori app "Manage Workflows for..." (<code>/IWWRK/...</code>), conditions, steps without coding – only for SAP-enabled processes (PO, PR, SO block, supplier invoice).</li>
+<li><b>Modern</b>: <b>SAP Build Process Automation</b> (BTP).</li>
+</ul>
+</section>
+
+<section class="topic" id="rap-unmanaged" data-lv="a">
+<h2>63. RAP Unmanaged BO + Exception &amp; Message Handling (Full Example) <span class="lv a">ADVANCED</span><span class="tag s4">S/4</span></h2>
+<p><b>Scenario:</b> Legacy FM/BAPI ko wrap karke RAP BO banana (unmanaged) – jab persistence ka logic tumhe khud likhna ho.</p>
+<h3>1) CDS root view (data model)</h3>
+<pre><code>@AccessControl.authorizationCheck: #NOT_REQUIRED
+define root view entity ZR_Order as select from zorder {
+  key order_id as OrderId,
+      customer as Customer,
+      amount   as Amount,
+      currency as Currency,
+      status   as Status,
+      last_changed_at as LastChangedAt
+}</code></pre>
+<h3>2) Behavior definition – unmanaged</h3>
+<pre><code>unmanaged implementation in class zbp_r_order unique;
+strict ( 2 );
+
+define behavior for ZR_Order alias Order
+lock master
+authorization master ( instance )
+etag master LastChangedAt
+{
+  create;
+  update;
+  delete;
+  field ( readonly : update ) OrderId;
+  field ( mandatory : create ) Customer;
+  action ( features : instance ) approve result [1] $self;
+  mapping for zorder control zsorder_x
+  { OrderId = order_id; Customer = customer; Amount = amount; Currency = currency; Status = status; LastChangedAt = last_changed_at; }
+}</code></pre>
+<h3>3) Behavior pool – handler + saver</h3>
+<pre><code>CLASS lhc_order DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+    METHODS create FOR MODIFY IMPORTING entities FOR CREATE order.
+    METHODS update FOR MODIFY IMPORTING entities FOR UPDATE order.
+    METHODS delete FOR MODIFY IMPORTING keys     FOR DELETE order.
+    METHODS read   FOR READ   IMPORTING keys     FOR READ order RESULT result.
+    METHODS lock   FOR LOCK   IMPORTING keys     FOR LOCK order.
+    METHODS approve FOR MODIFY IMPORTING keys FOR ACTION order~approve RESULT result.
+    METHODS get_instance_features FOR INSTANCE FEATURES IMPORTING keys REQUEST requested_features FOR order RESULT result.
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION IMPORTING keys REQUEST requested_authorizations FOR order RESULT result.
+ENDCLASS.
+
+CLASS lhc_order IMPLEMENTATION.
+  METHOD create.
+    LOOP AT entities INTO DATA(ls_e).
+      " Business checks → failed / reported
+      IF ls_e-amount &lt;= 0.
+        APPEND VALUE #( %cid = ls_e-%cid ) TO failed-order.
+        APPEND VALUE #( %cid = ls_e-%cid
+                        %msg = new_message_with_text( severity = if_abap_behv_message=&gt;severity-error text = 'Amount must be &gt; 0' )
+                        %element-amount = if_abap_behv=&gt;mk-on ) TO reported-order.
+        CONTINUE.
+      ENDIF.
+      " Do NOT write to DB here! Buffer in transactional buffer (saver writes)
+      zcl_order_buffer=&gt;add( VALUE #( order_id = ls_e-orderid customer = ls_e-customer amount = ls_e-amount ) ).
+      INSERT VALUE #( %cid = ls_e-%cid orderid = ls_e-orderid ) INTO TABLE mapped-order.
+    ENDLOOP.
+  ENDMETHOD.
+  METHOD update.  ... ENDMETHOD.
+  METHOD delete.  ... ENDMETHOD.
+  METHOD read.
+    SELECT * FROM zorder FOR ALL ENTRIES IN @keys WHERE order_id = @keys-orderid INTO TABLE @DATA(lt).
+    result = CORRESPONDING #( lt MAPPING orderid = order_id customer = customer amount = amount ).
+  ENDMETHOD.
+  METHOD lock.
+    TRY.
+      DATA(lo_lock) = cl_abap_lock_object_factory=&gt;get_instance( iv_name = 'EZORDER' ).
+      LOOP AT keys INTO DATA(k).
+        lo_lock-&gt;enqueue( it_parameter = VALUE #( ( name = 'ORDER_ID' value = REF #( k-orderid ) ) ) ).
+      ENDLOOP.
+    CATCH cx_abap_lock_failure INTO DATA(lx).
+      LOOP AT keys INTO k.
+        APPEND VALUE #( orderid = k-orderid ) TO failed-order.
+        APPEND VALUE #( orderid = k-orderid %msg = new_message_with_text( severity = if_abap_behv_message=&gt;severity-error text = 'Locked' ) ) TO reported-order.
+      ENDLOOP.
+    ENDTRY.
+  ENDMETHOD.
+  METHOD approve. ... ENDMETHOD.
+ENDCLASS.
+
+CLASS lsc_zr_order DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS check_before_save REDEFINITION.
+    METHODS save              REDEFINITION.        " actual persistence (calls legacy FM / DB)
+    METHODS cleanup           REDEFINITION.
+    METHODS cleanup_finalize  REDEFINITION.
+ENDCLASS.
+CLASS lsc_zr_order IMPLEMENTATION.
+  METHOD save.
+    zcl_order_buffer=&gt;persist( ).                    " e.g. CALL FUNCTION 'Z_ORDER_SAVE' IN UPDATE TASK
+  ENDMETHOD.
+  METHOD cleanup. zcl_order_buffer=&gt;clear( ). ENDMETHOD.
+  METHOD check_before_save. ENDMETHOD.
+  METHOD cleanup_finalize. ENDMETHOD.
+ENDCLASS.</code></pre>
+<h3>Rules &amp; response parameters</h3>
+<table><tr><th>Parameter</th><th>Use</th></tr>
+<tr><td><code>failed</code></td><td>Kaun si instances operation mein fail hui (framework next steps rok deta hai)</td></tr>
+<tr><td><code>reported</code></td><td>Messages (<code>%msg</code>) – user ko dikhane ke liye; <code>%element</code> to mark field, <code>%state_area</code> to group (validation re-run clear)</td></tr>
+<tr><td><code>mapped</code></td><td>Create ke baad <code>%cid</code> ↔ real key mapping</td></tr>
+<tr><td><code>%tky</code> / <code>%key</code> / <code>%pid</code></td><td>Transactional key (draft aware) / key / preliminary id</td></tr>
+<tr><td><code>%control</code></td><td>Kaun si fields client ne bheji (control structure: mk-on / mk-off)</td></tr></table>
+<ul>
+<li><b>Exception handling</b> in RAP: Business error = <code>failed</code> + <code>reported</code>. Technical exception (dump) = rollback poori transaction (framework message "Internal error"). <b>No COMMIT WORK / ROLLBACK</b> allowed in handler classes (RAP ka COMMIT ENTITIES controlled).</li>
+<li><b>Message class</b> based: <code>new_message( id = 'ZMSG' number = '001' severity = ... v1 = ... )</code>. <b>Text symbol / T100</b> for translation; <code>new_message_with_text</code> sirf quick dev.</li>
+<li><b>Save sequence</b>: <b>Interaction phase</b> (handlers) → <b>Save phase</b> (<code>check_before_save</code> → <code>adjust_numbers</code> (late numbering) → <code>save</code> → <code>cleanup</code>). Save phase mein modify-handlers wapas nahi aate; DML sirf <code>save</code> mein.</li>
+<li><b>Additional save</b> (managed): <code>with additional save</code> – managed + custom save for extra DB/logging; <b>unmanaged save</b>: <code>with unmanaged save</code> for legacy update modules.</li>
+<li><b>Late numbering</b>: <code>late numbering</code> in BDEF, key mapping in <code>adjust_numbers</code> (e.g. NUMBER_GET_NEXT only at save → no gaps).</li>
+<li><b>Test via</b> ADT service binding preview or EML test class (<code>MODIFY ENTITIES OF zr_order ... COMMIT ENTITIES</code>).</li>
+</ul>
+</section>
+
+<section class="topic" id="rap-more" data-lv="a">
+<h2>64. RAP Extras: Custom Entity, Query Provider, Events, Side Effects <span class="lv a">ADVANCED</span><span class="tag s4">S/4</span></h2>
+<h3>Custom Entity + Query Provider (non-DB data – e.g. external API ya computed)</h3>
+<pre><code>@ObjectModel.query.implementedBy: 'ABAP:ZCL_CE_WEATHER'
+@EndUserText.label: 'Weather (external)'
+define custom entity ZCE_Weather {
+  key City   : abap.char(40);
+      Temp   : abap.dec(5,2);
+      Status : abap.char(20);
+}
+
+CLASS zcl_ce_weather DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION. INTERFACES if_rap_query_provider.
+ENDCLASS.
+CLASS zcl_ce_weather IMPLEMENTATION.
+  METHOD if_rap_query_provider~select.
+    IF io_request-&gt;is_data_requested( ).
+      DATA(lv_top)  = io_request-&gt;get_paging( )-&gt;get_page_size( ).
+      DATA(lv_skip) = io_request-&gt;get_paging( )-&gt;get_offset( ).
+      DATA(lt_filter) = io_request-&gt;get_filter( )-&gt;get_as_ranges( ).      " ranges per field
+      DATA(lt_sort)   = io_request-&gt;get_sort_elements( ).
+      " call HTTP / API, fill lt_result
+      DATA lt_result TYPE STANDARD TABLE OF zce_weather.
+      io_response-&gt;set_data( lt_result ).
+    ENDIF.
+    IF io_request-&gt;is_total_numb_of_rec_requested( ).
+      io_response-&gt;set_total_number_of_records( lines( lt_result ) ).
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.</code></pre>
+<h3>Business Events (RAP)</h3>
+<pre><code>" BDEF
+define behavior for ZR_Order { ... event OrderApproved parameter ZA_OrderApproved; }
+" Behavior implementation (save_modified / additional save):
+RAISE ENTITY EVENT zr_order~orderapproved FROM VALUE #( ( %key-orderid = lv_id %param = ls_param ) ).
+" Then: Enterprise Event Enablement (EEE) – Event binding (Event Mesh / Advanced Event Mesh) – consumption in ABAP via Event Consumption Model / BTP app.</code></pre>
+<h3>Other RAP topics</h3>
+<ul>
+<li><b>Side effects</b>: <code>side effects { field Amount affects field Total, $self; }</code> – UI auto refresh related fields.</li>
+<li><b>Value helps</b>: <code>@Consumption.valueHelpDefinition: [{ entity: { name: 'I_Currency', element: 'Currency' } }]</code>, <b>Text association</b> <code>@ObjectModel.text.element</code>, <b>Dynamic value help</b>.</li>
+<li><b>Static / instance feature control</b> (<code>features: instance</code>), <b>Global authorization</b> <code>authorization master ( global )</code> + <code>get_global_authorizations</code>.</li>
+<li><b>RAP Business Object Interface</b> (<code>I_xxxTP</code> = released BO interface): consume SAP's BO via <b>EML</b> in ABAP Cloud – instead of BAPIs.</li>
+<li><b>Determination on save / modify</b>, <b>Validation on save</b> (trigger: <code>{ field Amount; create; }</code>), <b>Action parameter</b> (abstract entity <code>ZA_Param</code>), <b>Factory action</b> (create-from-existing: <code>factory action copyOrder [1]</code>), <b>Static action</b>, <b>Internal action / determination</b> (<code>internal</code> keyword).</li>
+<li><b>Projection BO</b> (<code>projection;</code> BDEF) – only expose subset of operations <code>use create; use update; use action approve;</code>.</li>
+<li><b>OData V2 vs V4</b> service binding; <b>Web API</b> binding for external consumption; <b>Inbound communication scenario</b> required in cloud.</li>
+<li><b>Fiori Elements annotations in Metadata Extension</b> (<code>annotate view ZC_Order with { @UI.lineItem: [{ position: 10 }] OrderId; }</code>).</li>
+<li><b>Fiori preview</b> only dev; production: deploy UI app via Fiori tools / app index.</li>
+<li><b>Authorization</b> in cloud: <b>IAM App</b> (Business Catalog, Role, Business User) – new objects for IAM, not PFCG alone (<code>SU22</code> / ADT "IAM App").</li>
+</ul>
+</section>
+
+<section class="topic" id="rap-test" data-lv="a">
+<h2>65. Testing RAP &amp; CDS <span class="lv a">ADVANCED</span><span class="tag s4">S/4</span></h2>
+<pre><code>" ---- CDS test double ----
+CLASS ltc_cds DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    CLASS-DATA environment TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS test_totals FOR TESTING.
+ENDCLASS.
+CLASS ltc_cds IMPLEMENTATION.
+  METHOD class_setup.
+    environment = cl_cds_test_environment=&gt;create( i_for_entity = 'ZI_SALESORDERITEM' ).   " creates doubles of all dependencies
+  ENDMETHOD.
+  METHOD class_teardown. environment-&gt;destroy( ). ENDMETHOD.
+  METHOD setup. environment-&gt;clear_doubles( ). ENDMETHOD.
+  METHOD test_totals.
+    DATA lt_vbap TYPE STANDARD TABLE OF vbap WITH EMPTY KEY.
+    lt_vbap = VALUE #( ( mandt = sy-mandt vbeln = '1' posnr = '10' netwr = 100 ) ).
+    environment-&gt;insert_test_data( lt_vbap ).
+    SELECT * FROM zi_salesorderitem INTO TABLE @DATA(lt_res).
+    cl_abap_unit_assert=&gt;assert_equals( act = lines( lt_res ) exp = 1 ).
+  ENDMETHOD.
+ENDCLASS.
+
+" ---- OSQL test double (for tables in classes) ----
+DATA(lo_env) = cl_osql_test_environment=&gt;create( i_dependency_list = VALUE #( ( 'ZORDER' ) ) ).
+lo_env-&gt;insert_test_data( lt_orders ).
+" run code … then lo_env-&gt;clear_doubles( ) / destroy( ).
+
+" ---- RAP BO test with EML ----
+METHOD test_create_order.
+  MODIFY ENTITIES OF zr_order ENTITY order CREATE FIELDS ( orderid customer amount )
+     WITH VALUE #( ( %cid = 'c1' orderid = '1' customer = 'C1' amount = 100 ) )
+     FAILED DATA(failed) REPORTED DATA(reported) MAPPED DATA(mapped).
+  cl_abap_unit_assert=&gt;assert_initial( failed ).
+  COMMIT ENTITIES RESPONSE OF zr_order FAILED DATA(f2) REPORTED DATA(r2).
+  cl_abap_unit_assert=&gt;assert_initial( f2 ).
+ENDMETHOD.
+" Use cl_botd_txbufdbl_bo_test_env for RAP transactional buffer double: environment = cl_botd_txbufdbl_bo_test_env=&gt;create( 'ZR_ORDER' ).</code></pre>
+<ul>
+<li><b>Test class for behavior class</b>: handler ke private methods ko directly test karna mushkil; EML se BO level test best. Business logic classes alag banao (<code>zcl_order_logic</code>) aur unit-test karo.</li>
+<li><b>Test seams / injections</b> (<code>TEST-SEAM</code>) legacy; <b>mocking framework</b> <code>cl_abap_testdouble</code>.</li>
+<li><b>SQL test double limitations</b>: aggregation/functions support limited; cross-client; custom CDS ke dependent chain.</li>
+<li><b>Code coverage</b>: ADT → Run As → ABAP Unit Test with Coverage; <b>ATC</b> test quality gate.</li>
+<li><b>UI test</b>: UI5 OPA5 / wdi5; <b>API test</b>: Postman/Bruno + <b>Communication arrangement</b>.</li>
+</ul>
+</section>
+
+<section class="topic" id="hcm" data-lv="a">
+<h2>66. HCM / HR ABAP (Infotypes, PNP, Payroll basics) <span class="lv a">ADVANCED</span><span class="tag ecc">ECC</span><span class="tag s4">HCM for S/4 (till 2030)</span></h2>
+<ul>
+<li><b>HR master data</b> = <b>Infotypes</b> (tables <code>PA0001</code> etc.). Key: <code>PERNR</code> (8 digit employee no.), <code>SUBTY</code>, <code>OBJPS</code>, <code>SPRPS</code>, <code>ENDDA</code>, <code>BEGDA</code>, <code>SEQNR</code>. <b>Time-constraint</b> (1, 2, 3).</li>
+</ul>
+<table><tr><th>Infotype</th><th>Meaning</th></tr>
+<tr><td>0000</td><td>Actions (hire, leave)</td></tr><tr><td>0001</td><td>Organizational Assignment (company code, personnel area, position)</td></tr>
+<tr><td>0002</td><td>Personal Data</td></tr><tr><td>0006</td><td>Addresses</td></tr><tr><td>0007</td><td>Planned Working Time</td></tr>
+<tr><td>0008</td><td>Basic Pay</td></tr><tr><td>0009</td><td>Bank Details</td></tr><tr><td>0014 / 0015</td><td>Recurring / Additional payments</td></tr>
+<tr><td>0105</td><td>Communication (email/phone)</td></tr><tr><td>2001 / 2002 / 2006</td><td>Absences / Attendances / Absence quotas (Time)</td></tr>
+<tr><td>Z9xxx</td><td>Custom infotypes (PM01 tcode to create; 9000–9999 range)</td></tr></table>
+<h3>Logical Database PNP + macros</h3>
+<pre><code>REPORT zhr_emp_list.
+TABLES: pernr.
+INFOTYPES: 0001, 0002, 0008.                 " declares PA0001 etc. as internal tables P0001, P0002
+
+START-OF-SELECTION.
+GET pernr.                                    " event per employee
+  rp_provide_from_last p0001 space pn-begda pn-endda.     " latest valid record in selection period
+  IF pnp-sw-found = 0. REJECT. ENDIF.
+  rp_provide_from_last p0002 space pn-begda pn-endda.
+  WRITE: / pernr-pernr, p0002-nachn, p0002-vorna, p0001-bukrs, p0001-orgeh.
+END-OF-SELECTION.</code></pre>
+<ul>
+<li>Macros: <code>RP_PROVIDE_FROM_LAST</code>, <code>RP_PROVIDE_FROM_FRST</code>, <code>PROVIDE ... FROM Pnnnn BETWEEN ... ENDPROVIDE</code>, <code>RP-READ-ALL-TIME-ITY</code>, <code>RP_READ_INFOTYPE</code> (explicit).</li>
+<li><b>Without LDB (modern/recommended)</b>: FM <code>HR_READ_INFOTYPE</code>, class <code>CL_HRPA_*</code> (Infotype framework), BAPI <code>BAPI_EMPLOYEE_GETDATA</code>, <code>HR_INFOTYPE_OPERATION</code> (insert/modify/delete record with locking).</li>
+</ul>
+<pre><code>CALL FUNCTION 'HR_READ_INFOTYPE'
+  EXPORTING pernr = lv_pernr infty = '0008' begda = '19000101' endda = '99991231'
+  TABLES infty_tab = lt_p0008 EXCEPTIONS infty_not_found = 1 OTHERS = 2.
+
+CALL FUNCTION 'HR_INFOTYPE_OPERATION'
+  EXPORTING infty = '0105' number = lv_pernr subtype = '0010' validityend = '99991231' validitybegin = sy-datum
+            record = ls_p0105 operation = 'INS' tclas = 'A' dialog_mode = '0'
+  IMPORTING return = ls_ret.      " enqueue/dequeue: HR_EMPLOYEE_ENQUEUE / DEQUEUE (BAPI_EMPLOYEE_ENQUEUE)</code></pre>
+<h3>Other HCM ABAP areas</h3>
+<ul>
+<li><b>Org Management (OM)</b>: objects O (org unit), S (position), C (job), P (person); relationships (A/B 002, 003, 008…); tables <code>HRP1000/HRP1001</code>; FM <code>RH_STRUC_GET</code>, <code>RH_READ_OBJECT</code>; <b>PPOME</b>, <b>PP01</b>. Evaluation paths (OOW1).</li>
+<li><b>Authorization</b>: <code>P_ORIGIN</code>, <code>P_PERNR</code>, structural authorization (<code>OOSB</code>) → check in custom reports: <code>HR_CHECK_AUTHORITY_INFTY</code>.</li>
+<li><b>Payroll</b>: Schema (PE01/PE02), PCRs (Personnel Calculation Rules), wage types (T512W), results in cluster <code>PCL2</code> (RT, CRT tables) → read with <code>CU_READ_RGDIR</code> + <code>PYXX_READ_PAYROLL_RESULT</code>. Payroll driver per country (e.g. <code>RPCALCI0</code> India, <code>RPCALCU0</code> USA…). <b>Payslip</b> forms (HRFORMS / PE51). Exits via PCR operations / feature (PE03).</li>
+<li><b>Time</b>: Time evaluation schema (<code>TM04</code>), clusters <code>PCL1 (B2)</code>, <b>CATS</b> (time sheet, tcode CAT2).</li>
+<li><b>Features &amp; Enhancements</b>: <b>PE03</b> features, <b>BAdI HRPAD00INFTYPE</b>, <b>PBAS</b> exits, <b>HR_FORMS</b>; <b>PM01 (custom infotype)</b>.</li>
+<li><b>Fiori / Succession</b>: ESS/MSS (Web Dynpro + Fiori), <b>SuccessFactors integration</b> (Employee Central → ECP replication via PTP / Integration Suite).</li>
+</ul>
+<div class="note s4"><b class="l">S/4:</b> <b>HCM for S/4HANA</b> (compat pack) support till 2030. Employee also needs a <b>Business Partner</b> (CVI for employees) for FI postings. Strategic = <b>SuccessFactors</b> + <b>SAP S/4HANA HCM payroll</b> (cloud).</div>
+</section>
+
+<section class="topic" id="module-exits" data-lv="i">
+<h2>67. Module-wise Exits, BAdIs &amp; BAPIs (Practical Lists) <span class="lv i">INTERMEDIATE</span><span class="tag both">BOTH</span></h2>
+<p>(Exact names system / release ke hisaab se thoda alag ho sakte hain – SE18/SE84/SMOD mein verify karo.)</p>
+<table><tr><th>Module</th><th>Requirement</th><th>Common Exit / BAdI</th></tr>
+<tr><td>SD</td><td>Sales order header/item logic</td><td><code>MV45AFZZ</code> (USEREXIT_SAVE_DOCUMENT_PREPARE, USEREXIT_MOVE_FIELD_TO_VBAK/VBAP, USEREXIT_CHECK_VBAK), <code>MV45AFZB</code>; BAdI <code>BADI_SD_SALES</code>, <code>BADI_SD_SALES_ITEM</code></td></tr>
+<tr><td>SD</td><td>Pricing routines</td><td><code>VOFM</code> routines (formula, requirement, copy), user-exit <code>USEREXIT_PRICING_PREPARE_TKOMK</code> / <code>…TKOMP</code> (<code>MV45AFZZ</code>)</td></tr>
+<tr><td>SD</td><td>Delivery</td><td><code>MV50AFZ1</code>, BAdI <code>LE_SHP_DELIVERY_PROC</code></td></tr>
+<tr><td>SD</td><td>Billing</td><td><code>RV60AFZZ</code>, BAdI <code>BADI_SD_BILLING</code>, <code>SD_CIN_...</code></td></tr>
+<tr><td>MM</td><td>PO</td><td>BAdI <code>ME_PROCESS_PO_CUST</code>, <code>ME_PROCESS_REQ_CUST</code>, <code>ME_PO_OUT_PROCESS</code>; exits <code>MM06E005</code> (EXIT_SAPMM06E_012…)</td></tr>
+<tr><td>MM</td><td>Goods movement (MIGO)</td><td>BAdI <code>MB_MIGO_BADI</code>, <code>MB_DOCUMENT_BADI</code> (MKPF/MSEG update); exit <code>MBCF0002</code>; ECC <code>MB_CF001</code></td></tr>
+<tr><td>MM</td><td>Invoice verification (MIRO)</td><td>BAdI <code>INVOICE_UPDATE</code>, <code>MRM_HEADER_CHECK</code>, <code>MRM_ITEM_CUSTFIELDS</code></td></tr>
+<tr><td>MM</td><td>Material master</td><td>BAdI <code>BADI_MATERIAL_CHECK</code>, <code>BADI_MATNR_SAVE...</code>, exit <code>MGA00001</code> / <code>MGA00002</code>; customer subscreens</td></tr>
+<tr><td>FI</td><td>FI document validation</td><td>Validation/Substitution (<code>GGB0/GGB1</code>), exits <code>GGBR000</code>; BTE <code>FIBF</code> (<code>00001025</code> etc.); BAdI <code>BADI_ACC_DOCUMENT</code>, <code>FI_DOCUMENT_CHECK</code></td></tr>
+<tr><td>FI</td><td>Posting API</td><td>BAPI <code>BAPI_ACC_DOCUMENT_POST</code>, <code>BAPI_ACC_DOCUMENT_CHECK</code> (+ <code>EXTENSION2</code> for custom fields); FM <code>POSTING_INTERFACE_*</code> (BDC based)</td></tr>
+<tr><td>FI</td><td>Vendor/Customer master</td><td>BAdI <code>CUSTOMER_ADD_DATA</code>, <code>VENDOR_ADD_DATA</code> (ECC); S/4: <b>CVI BAdIs</b> <code>CVI_CUSTOM_MAPPER</code>, <code>BADI_BUPA_*</code>, <code>BUPA_GENERAL_*</code></td></tr>
+<tr><td>CO</td><td>Cost allocations</td><td>BAdI <code>COOM_...</code>; <code>KSB1</code> reports; BAPI <code>BAPI_ACC_ACTIVITY_ALLOC_POST</code></td></tr>
+<tr><td>PP</td><td>Production order</td><td>BAdI <code>WORKORDER_UPDATE</code>, exit <code>CONFPP05</code>, <code>PPCO0001</code>…; BAPI <code>BAPI_PRODORD_CREATE</code>, <code>BAPI_PRODORDCONF_CREATE_TT</code></td></tr>
+<tr><td>QM / PM</td><td>—</td><td>QM: <code>QEVA0001</code>; PM: <code>IWO10009</code>, <code>IWO1_*</code>; <code>BAPI_ALM_ORDER_MAINTAIN</code></td></tr>
+<tr><td>Common BAPIs</td><td colspan="2"><code>BAPI_SALESORDER_CREATEFROMDAT2</code>, <code>BAPI_SALESORDER_CHANGE</code>, <code>BAPI_SALESORDER_GETLIST</code>, <code>BAPI_PO_CREATE1</code>, <code>BAPI_PO_CHANGE</code>, <code>BAPI_PR_CREATE</code>, <code>BAPI_GOODSMVT_CREATE</code>, <code>BAPI_OUTB_DELIVERY_CREATE_SLS</code>, <code>BAPI_BILLINGDOC_CREATEMULTIPLE</code>, <code>BAPI_MATERIAL_SAVEREPLICA</code>, <code>BAPI_INCOMINGINVOICE_CREATE</code>, <code>BAPI_BUPA_CREATE_FROM_DATA</code> (S/4 BP), <code>BAPI_TRANSACTION_COMMIT</code></td></tr></table>
+<div class="note tip"><b class="l">Search trick:</b> Tcode run karo → <b>System → Status → Program (screen)</b> → program name → <b>SE80 → Package</b> → <b>SE18 / SMOD / SE84 → Enhancements</b> by package. Ya <code>CMOD</code> → F4 on enhancement with description keyword.</div>
+</section>
+
+<section class="topic" id="industry" data-lv="a">
+<h2>68. Industry Solutions &amp; Other Components (Overview) <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<table><tr><th>Area</th><th>Key ABAP-relevant points</th></tr>
+<tr><td><b>IS-U (Utilities)</b></td><td>Business partner + contract account + premise/connection object; billing (EA00), invoicing (EA19); <b>BAPIs</b> (<code>BAPI_ISUACCOUNT_*</code>); <b>meter reading</b> (EL28), <b>Device management</b> (EG31); heavy volume → mass processing (parallel jobs).</td></tr>
+<tr><td><b>IS-Retail / S/4 Retail</b></td><td>Article master (instead of material), merchandise categories, assortments, POS inbound (IDocs <code>WPUUMS</code>, <code>WPUBON</code>), site master; mass changes.</td></tr>
+<tr><td><b>IS-Oil &amp; Gas / Pharma / Auto / Banking / Telecom</b></td><td>Additional enhancement/BAdI sets, industry specific tables (add-on namespace), usually via SAP-delivered customer namespace.</td></tr>
+<tr><td><b>EWM (Extended Warehouse Management)</b></td><td>Embedded in S/4; objects: Warehouse task/order, handling unit, <b>BAdIs</b>, <b>/SCWM/</b> namespace, <b>Process-oriented storage control</b>, RF framework (ITSmobile/ Fiori), <b>queues (qRFC)</b> between ERP–EWM (CIF replacement: <b>Core Interface</b>).</td></tr>
+<tr><td><b>TM (Transportation Management)</b></td><td>Embedded TM in S/4 (BOPF based: <b>freight order</b>, <b>freight unit</b>), enhance via BOPF (BOBX) + FPM; integration with delivery.</td></tr>
+<tr><td><b>SCM / APO / IBP</b></td><td>APO legacy (CIF integration models), IBP (cloud planning) integrates via APIs/ CPI.</td></tr>
+<tr><td><b>CRM / SRM</b></td><td>Replaced by S/4 Sales/Service and SAP Ariba; legacy CRM (WebUI, BOL/GENIL, BSP, BDoc) still in AMS projects.</td></tr>
+<tr><td><b>MDG (Master Data Governance)</b></td><td>Change request workflow; BRF+ validations; MDG data models (BP, Material, Finance) – enhance via BAdIs + Web Dynpro/FPM UIs; replication via DRF (Data Replication Framework).</td></tr>
+<tr><td><b>GTS, GRC, Ariba, Concur, SuccessFactors</b></td><td>Integration touchpoints (ABAP add-on, RFC, IDoc, OData, CPI iFlows).</td></tr>
+<tr><td><b>SAP CAR / POS</b></td><td>High-volume sales data; HANA-optimized ABAP/CDS.</td></tr></table>
+<p>Industry specific projects mein pehle <b>SAP Help Portal industry guide + SAP Notes</b> padhna padta hai – core ABAP skills same hain.</p>
+</section>
+
+<section class="topic" id="pipo" data-lv="a">
+<h2>69. SAP PI/PO, CPI (Integration Suite) &amp; ABAP Proxy <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<ul>
+<li><b>Middleware</b> = alag-alag systems ke beech message routing, mapping, protocol conversion. SAP options: <b>SAP PI/PO</b> (on-prem, Java; ESR + Integration Directory), <b>SAP Integration Suite – Cloud Integration (CPI)</b> (BTP, strategic), 3rd party (MuleSoft, Boomi).</li>
+<li><b>Pattern</b>: Sender system → Sender adapter → (mapping/routing) → Receiver adapter → Receiver. <b>Adapters</b>: IDoc, RFC, SOAP, HTTP, REST, OData, SFTP, JDBC, Mail, AS2, ProcessDirect.</li>
+</ul>
+<table><tr><th>PI/PO term</th><th>Meaning</th><th>CPI equivalent</th></tr>
+<tr><td>ESR (Enterprise Services Repository)</td><td>Data type, message type, service interface, mapping</td><td>Integration Flow (iFlow) + WSDL/XSD</td></tr>
+<tr><td>Integration Directory</td><td>Configuration scenario, channels, routing</td><td>iFlow sender/receiver adapter config</td></tr>
+<tr><td>Message mapping / XSLT / Java map</td><td>Transformation</td><td>Message Mapping, XSLT, Groovy script</td></tr>
+<tr><td>SXMB_MONI / RWB</td><td>Monitor</td><td>Monitor Message Processing (Fiori)</td></tr>
+<tr><td>Business System / Communication channel</td><td>Endpoints</td><td>Security Material, Credentials, Keystore</td></tr></table>
+<h3>ABAP Proxy (SPROXY) – ABAP side of PI integration</h3>
+<ul>
+<li><b>Outbound proxy</b>: ESR se service interface → SPROXY → generate <b>proxy class</b> (<code>ZCO_*</code> consumer) → call method in ABAP → message PI ko jata hai.</li>
+<li><b>Inbound proxy</b>: Generate server proxy <code>ZII_*</code> interface → implement <code>EXECUTE_ASYNCHRONOUS / EXECUTE_SYNCHRONOUS</code> in class <code>ZCL_*_IMPL</code>.</li>
+<li>Config: <b>SXMB_ADM</b> (Integration Engine config: role of business system, integration server destination), <b>SLDCHECK</b>, <b>SPROXY</b>, monitor <b>SXMB_MONI</b>, queue <b>SMQ1/SMQ2</b>, <b>SXI_MONITOR</b>.</li>
+</ul>
+<pre><code>TRY.
+    DATA(lo_proxy) = NEW zco_si_order_out( logical_port_name = 'ZLP_PI' ).
+    DATA(ls_req)   = VALUE zmt_order( order = VALUE #( id = lv_id customer = lv_cust ) ).
+    lo_proxy-&gt;execute_asynchronous( output = ls_req ).
+    COMMIT WORK.                                    " needed for async XI proxy
+  CATCH cx_ai_system_fault INTO DATA(lx).
+    MESSAGE lx TYPE 'E'.
+ENDTRY.</code></pre>
+<h3>Why CPI for S/4 era?</h3>
+<ul>
+<li>Cloud-based, prebuilt <b>integration content</b> (SAP–SuccessFactors, Ariba, Concur, Salesforce), <b>OAuth</b>, <b>API Management</b>, <b>Event Mesh</b>, <b>Cloud Connector</b> for on-prem.</li>
+<li>ABAP side: expose <b>OData/SOAP/REST</b>, <b>IDoc via tRFC</b>, or <b>released events</b>; CPI handles mapping.</li>
+<li>Typical CPI debug: Monitor → <b>Message Processing → Trace</b>, enable log level "Trace" temporarily; ABAP side: SRT_MONI / <code>/IWFND/ERROR_LOG</code> / <code>WE02</code>.</li>
+</ul>
+</section>
+
+<section class="topic" id="amc-apc" data-lv="a">
+<h2>70. ABAP Channels: AMC &amp; APC (Push / WebSocket) <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<ul>
+<li><b>AMC (ABAP Messaging Channels)</b>: ABAP sessions / user sessions ke beech <b>publish–subscribe</b> messaging (same app server ya cluster). Use: live ALV refresh when data changes, notifications.</li>
+<li><b>APC (ABAP Push Channels)</b>: <b>WebSocket</b> support – browser/Fiori ↔ ABAP (server push). Tcode <b>SAPC</b> (APC application), <b>SAMC</b> (AMC application).</li>
+</ul>
+<pre><code>" AMC sender
+TRY.
+    DATA(lo_prod) = cl_amc_channel_manager=&gt;create_message_producer( i_application_id = 'ZAMC_APP' i_channel_id = '/orders' ).
+    lo_prod-&gt;send( i_message = |New order { lv_id }| ).
+  CATCH cx_amc_error INTO DATA(lx).
+ENDTRY.
+
+" AMC receiver (class implements IF_AMC_MESSAGE_RECEIVER_TEXT)
+CLASS zcl_amc_rcv DEFINITION PUBLIC. PUBLIC SECTION. INTERFACES if_amc_message_receiver_text. ENDCLASS.
+CLASS zcl_amc_rcv IMPLEMENTATION.
+  METHOD if_amc_message_receiver_text~receive.
+    " i_message text received → refresh UI (e.g. raise event / set flag)
+  ENDMETHOD.
+ENDCLASS.
+" Consumer subscribe: cl_amc_channel_manager=&gt;create_message_consumer( ... )-&gt;start_message_delivery( i_receiver = NEW zcl_amc_rcv( ) ).
+
+" APC handler class: IF_APC_WSP_EXTENSION → on_start, on_message, on_close, on_error
+" + JS client: new WebSocket('wss://host/sap/bc/apc/zmy_apc')</code></pre>
+<ul>
+<li>Config: SAPC (app + handler class), SICF node <code>/sap/bc/apc/...</code> activate, authorization <code>S_APC_*</code>, <b>ICM</b> WebSocket enable (<code>icm/HTTP...</code> / <code>icm/server_port</code> + WS parameters).</li>
+<li>Usage examples: monitoring dashboard, collaborative approval, chat, ALV live refresh without polling.</li>
+</ul>
+</section>
+
+<section class="topic" id="btp-conn" data-lv="a">
+<h2>71. Cloud Connector, Destinations &amp; Event Mesh (BTP Integration Basics) <span class="lv a">ADVANCED</span><span class="tag s4">S/4</span></h2>
+<table><tr><th>Component</th><th>Role</th></tr>
+<tr><td><b>SAP Cloud Connector (SCC)</b></td><td>On-prem network mein install; BTP se <b>secure reverse-invoke tunnel</b> (outbound HTTPS from on-prem). Config: subaccount connect, <b>Cloud to On-Premise</b> → backend system mapping (virtual host:port), allowed <b>resources</b> (paths / RFC function names). Principal propagation (SSO).</td></tr>
+<tr><td><b>BTP Destination service</b></td><td>Named endpoint (URL, auth: Basic, OAuth2 SAML bearer, X.509, Principal Propagation) used by apps &amp; ABAP environment (<b>Communication arrangements/ Communication Systems</b>).</td></tr>
+<tr><td><b>Event Mesh / Advanced Event Mesh</b></td><td>Async event broker (topics &amp; queues). S/4 publishes <b>business events</b> (<code>sap/s4/beh/businesspartner/v1/BusinessPartner/Changed/v1</code>), consumers subscribe → loose coupling.</td></tr>
+<tr><td><b>API Management</b></td><td>Proxy, policies (quota, OAuth), developer portal (api.sap.com).</td></tr>
+<tr><td><b>Communication Management (S/4 Cloud / ABAP env)</b></td><td><b>Communication Scenario</b> (SAP defined) → <b>Communication System</b> (remote system + user) → <b>Communication Arrangement</b> (activate scenario, generates endpoints). Custom scenario in ADT (Communication Scenario / Inbound Service).</td></tr></table>
+<h3>Outbound call from ABAP Cloud (via destination)</h3>
+<pre><code>TRY.
+  DATA(lo_dest) = cl_http_destination_provider=&gt;create_by_comm_arrangement(
+        comm_scenario  = 'ZCS_EXT_API' service_id = 'ZOS_EXT_API_REST' ).
+  DATA(lo_client) = cl_web_http_client_manager=&gt;create_by_http_destination( lo_dest ).
+  DATA(lo_req) = lo_client-&gt;get_http_request( ).
+  lo_req-&gt;set_uri_path( '/api/orders' ).
+  DATA(lo_resp) = lo_client-&gt;execute( if_web_http_client=&gt;get ).
+  IF lo_resp-&gt;get_status( )-code = 200.
+    DATA(lv_json) = lo_resp-&gt;get_text( ).
+  ENDIF.
+  CATCH cx_http_dest_provider_error cx_web_http_client_error INTO DATA(lx).
+ENDTRY.</code></pre>
+<ul>
+<li><b>Service Consumption Model</b> (ADT): OData / SOAP service import → generated proxy classes; <b>RAP consumes</b> external services via <code>cl_web_http_client_manager</code> or <b>Remote OData Client Proxy</b> (<code>/iwbep/cl_cp_client_proxy_v4</code>).</li>
+<li><b>Business Accelerator Hub</b> (api.sap.com): standard APIs (<code>API_SALES_ORDER_SRV</code>, <code>API_BUSINESS_PARTNER</code>) – inbound/outbound.</li>
+</ul>
+</section>
+
+<section class="topic" id="bw-abap" data-lv="a">
+<h2>72. BW ABAP Basics: Extractors, Routines, CDS Extraction <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<ul>
+<li><b>SAP BW / BW/4HANA</b> = data warehouse. ABAPer role: <b>extractors</b> (source system se BW ko data) aur <b>transformation routines</b>.</li>
+</ul>
+<h3>Extraction</h3>
+<table><tr><th>Type</th><th>Detail</th></tr>
+<tr><td>Business Content DataSource</td><td>Pre-delivered (e.g. <code>2LIS_11_VAITM</code> sales item); activate in <b>RSA5</b>, enhance in <b>RSA6</b>/<b>LBWE</b>.</td></tr>
+<tr><td>Generic DataSource</td><td><b>RSO2</b> from table/view/query/<b>function module</b> (custom FM extractor).</td></tr>
+<tr><td>CDS-based extraction (S/4)</td><td><code>@Analytics.dataExtraction.enabled: true</code> (+ <code>@Analytics.dataCategory</code>, delta via <code>@Analytics.dataExtraction.delta.byElement</code>) → appears in <b>ODP (Operational Data Provisioning)</b> – <b>RODPS_REPL_TEST</b> tcode to test.</td></tr>
+<tr><td>Test extractor</td><td><b>RSA3</b> (extractor checker); <b>ODQMON</b> (delta queue monitor) / <b>RSA7</b> (BW delta queue).</td></tr>
+<tr><td>Replication</td><td><b>SLT</b> (trigger-based real-time), <b>DS / BODS</b>, <b>Datasphere replication flows</b>.</td></tr></table>
+<pre><code>" Generic extractor FM (copy RSAX_BIW_GET_DATA_SIMPLE)
+FUNCTION zbw_extract_orders.
+  " tables i_t_select, i_t_field ; importing i_requnr i_dsource i_maxsize ; tables e_t_data
+  STATICS: s_s_if TYPE srsc_s_if_simple, s_cursor TYPE cursor.
+  IF i_initflag = abap_true.                       " init call: store selection
+    s_s_if-requnr = i_requnr. ...
+  ELSE.
+    IF s_counter_datapakid = 0.
+      OPEN CURSOR WITH HOLD s_cursor FOR SELECT vbeln erdat netwr FROM vbak WHERE ... .
+    ENDIF.
+    FETCH NEXT CURSOR s_cursor APPENDING CORRESPONDING FIELDS OF TABLE e_t_data PACKAGE SIZE s_s_if-maxsize.
+    IF sy-subrc &lt;&gt; 0. CLOSE CURSOR s_cursor. RAISE no_more_data. ENDIF.
+    s_counter_datapakid += 1.
+  ENDIF.
+ENDFUNCTION.</code></pre>
+<h3>BW Transformation routines (ABAP)</h3>
+<pre><code>" Start routine: pre-processing source package
+METHOD start_routine.
+  DELETE SOURCE_PACKAGE WHERE amount IS INITIAL.
+ENDMETHOD.
+" Field routine (rule): RESULT = ...
+RESULT = SOURCE_FIELDS-amount * 100.
+" Expert routine: whole mapping; End routine: post-processing RESULT_PACKAGE (e.g. enrich by lookup)
+" Use ABAP Dictionary classes, avoid SELECT per record: read once in start routine into internal table</code></pre>
+<ul>
+<li><b>BW objects</b>: InfoObject, DataStore Object (ADSO), CompositeProvider, DataSource, DTP, InfoPackage, Process Chain (<b>RSPC</b>), Query (BEx / Analysis for Office), <b>Open Hub</b>.</li>
+<li><b>BW/4HANA</b>: ADSO-based, ADT/BW Modeling Tools (Eclipse). Embedded analytics in S/4 reduce BW need for operational reporting.</li>
+</ul>
+</section>
+
+<section class="topic" id="datasphere" data-lv="a">
+<h2>73. SAP Datasphere &amp; SAP Analytics Cloud (SAC) Integration <span class="lv a">ADVANCED</span><span class="tag s4">S/4</span></h2>
+<ul>
+<li><b>SAP Datasphere</b> (successor of SAP Data Warehouse Cloud) = cloud data fabric/warehouse: spaces, <b>replication flows</b> from S/4 (ODP/CDS extraction), <b>remote tables</b>, <b>data flows</b>, <b>views (graphical / SQL)</b>, <b>Analytic Models</b>, business layer semantics.</li>
+<li><b>SAC</b> = BI/planning front-end: <b>Live connection</b> to S/4 (embedded analytics queries – CDS with <code>@Analytics.query: true</code>) or Datasphere models; stories, dashboards, planning models.</li>
+<li><b>ABAPer role</b>: design <b>analytical CDS</b> (cube / dimension / query), expose them: enable <b>extraction</b> annotations, <b>Analytical Query</b> (<code>@Analytics.query: true</code>), set <b>@OData.publish</b> / <b>Analytical Service binding</b> for SAC live connection; handle auth (DCL), performance (aggregation on HANA, avoiding SELECT * scale).</li>
+</ul>
+<pre><code>@Analytics.dataCategory: #CUBE
+@VDM.viewType: #COMPOSITE
+define view entity ZI_SalesCube as select from ZI_SalesItem {
+  key SalesOrder, key Item,
+  @ObjectModel.foreignKey.association: '_Customer' Customer,
+  @Aggregation.default: #SUM @Semantics.amount.currencyCode: 'Currency' NetAmount,
+  Currency, _Customer
+}
+
+@Analytics.query: true
+@EndUserText.label: 'Sales by Customer'
+define view entity ZC_SalesByCustomer as select from ZI_SalesCube {
+  @AnalyticsDetails.query.axis: #ROWS Customer,
+  @AnalyticsDetails.query.axis: #COLUMNS NetAmount
+}</code></pre>
+<ul>
+<li><b>Fiori Analytical apps</b>: KPI tiles, Smart Business, Analytical List Page.</li>
+<li>Tools: <code>RSRT</code> (BW query test), <b>ADT Data Preview</b>, <b>Query Browser</b> (Fiori app "Query Browser").</li>
+</ul>
+</section>
+
+<section class="topic" id="archiving" data-lv="a">
+<h2>74. Archiving (SARA/ADK), ILM &amp; Data Aging <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<ul>
+<li><b>Archiving</b> = purane (closed) business data ko DB se nikalke archive files mein store karna (DB size/performance control, legal retention).</li>
+<li><b>Archive object</b> (<b>AOBJ</b>): tables + programs (write, delete, read, preprocess, postprocess). Tcode <b>SARA</b> (administration), <b>SARI</b> (info system), <b>DB15</b> (archiving statistics), <b>FILE</b> (logical path), <b>SM37</b> jobs.</li>
+</ul>
+<h3>Phases</h3>
+<ol><li><b>Preprocessing</b> (mark data archivable) → 2. <b>Write</b> (data archive files) → 3. <b>Delete</b> (from DB after verification) → 4. <b>Store</b> (content repository / archive link) → 5. <b>Read / Retrieve</b> (SARI display).</li></ol>
+<pre><code>" Custom archive object using ADK API (skeleton)
+CALL FUNCTION 'ARCHIVE_OPEN_FOR_WRITE' EXPORTING object = 'ZORDER' IMPORTING archive_handle = lv_handle.
+CALL FUNCTION 'ARCHIVE_NEW_OBJECT' EXPORTING archive_handle = lv_handle.
+CALL FUNCTION 'ARCHIVE_PUT_RECORD' EXPORTING archive_handle = lv_handle record_structure = 'ZORDER' record = ls_order.
+CALL FUNCTION 'ARCHIVE_SAVE_OBJECT' EXPORTING archive_handle = lv_handle.
+CALL FUNCTION 'ARCHIVE_CLOSE_FILE' EXPORTING archive_handle = lv_handle.
+" Delete program: ARCHIVE_GET_NEXT_OBJECT / ARCHIVE_GET_NEXT_RECORD → DELETE FROM ... → read file</code></pre>
+<ul>
+<li><b>Residence time</b>, <b>Check programs</b> (open dependencies like open items), <b>Archive Link</b> (<code>OAC0</code>, <code>OAC2</code>, <code>OAC3</code> – documents/scan), <b>ArchiveLink</b> for attachments (GOS).</li>
+<li><b>ILM (Information Lifecycle Management)</b>: retention rules, legal hold, blocking/destruction of personal data (GDPR) – <b>ILM objects</b> (<code>IRM_CUST</code>), tcode <b>ILMARA</b>, <b>ILM_DESTRUCTION</b>. <b>Data Protection</b>: <b>SAP Information Retrieval Framework</b>, <b>Read Access Log (SRALMANAGER)</b>, <b>Blocking (BP)</b>.</li>
+<li><b>HANA Data Aging</b> (S/4): <code>DAAG</code>, data aging objects, <b>current/historical partitions</b> (<code>_DATAAGING</code>); select with <b>data temperature</b> (<code>SET DATA TEMPERATURE</code> / <code>...INCLUDING HISTORICAL</code>). Archive object still needed for legal archive.</li>
+<li><b>Tips</b>: Archive heavy tables first (<b>DB02 / DBACOCKPIT</b> top tables: BSEG, CDPOS, IDOC EDI40, BALDAT, SWW, NAST, SOOD, TBTCO, VBFA); delete app logs (SLG2), IDocs (RSETESTD / archiving object IDOC), job logs (SM37/ RSBTCDEL2), spool (RSPO1041), dumps (RSSNAPDL).</li>
+</ul>
+</section>
+
+<section class="topic" id="cloud-deep" data-lv="a">
+<h2>75. ABAP Cloud Deep Dive: XCO, Released APIs, BTP ABAP Environment Setup <span class="lv a">ADVANCED</span><span class="tag s4">S/4</span></h2>
+<h3>XCO Library (cloud-ready utility APIs)</h3>
+<pre><code>" JSON
+DATA(lv_json) = xco_cp_json=&gt;data-&gt;from_abap( ls_data )-&gt;to_string( ).
+xco_cp_json=&gt;data-&gt;from_string( lv_json )-&gt;apply( VALUE #( ( xco_cp_json=&gt;transformation-&gt;underscore_to_camel_case ) ) )-&gt;write_to( REF #( ls_data ) ).
+" Date / time
+DATA(lv_now)  = xco_cp=&gt;sy-&gt;moment( xco_cp_time=&gt;time_zone-&gt;user )-&gt;as( xco_cp_time=&gt;format-&gt;iso_8601_extended )-&gt;value.
+DATA(lv_date) = xco_cp=&gt;sy-&gt;date( )-&gt;as( xco_cp_time=&gt;format-&gt;abap )-&gt;value.
+" String
+DATA(lv_s) = xco_cp=&gt;string( 'abc' )-&gt;to_upper_case( )-&gt;value.
+" Binary / conversion
+DATA(lv_x) = xco_cp=&gt;string( 'text' )-&gt;as_xstring( xco_cp_character=&gt;code_page-&gt;utf_8 )-&gt;value.
+" Repository access (generation)
+xco_cp_generation=&gt;environment-&gt;dev_system( lv_tr )-&gt;create_put_operation( ).</code></pre>
+<ul>
+<li>Other released classes: <code>cl_abap_context_info</code> (user, date), <code>cl_system_uuid</code>, <code>cl_abap_tstmp</code>, <code>cl_abap_random</code>, <code>cl_web_http_client_manager</code>, <code>cl_bali_*</code> (app log), <code>cl_numberrange_runtime</code>, <code>cl_apj_*</code> (jobs), <code>cl_bcs_mail_message</code> (email), <code>cl_abap_zip</code>, <code>cl_abap_gzip</code>, <code>cl_abap_conv_codepage</code>, <code>cl_abap_tx</code> ... Verify "Released" state in ADT.</li>
+<li><b>Application Jobs (cloud)</b>: Job Catalog Entry (class implements <code>IF_APJ_DT_EXEC_OBJECT</code> + <code>IF_APJ_RT_EXEC_OBJECT</code>) → Job Template → schedule via Fiori app "Application Jobs".</li>
+<li><b>App Logging</b>: Application Log object + Fiori app "Application Logs".</li>
+<li><b>Classic APIs wrapper strategy</b> (on-prem 3-tier): Tier 1 – ABAP Cloud (released only); Tier 2 – <b>Wrappers</b> in classic package allowed to call unreleased code, released with C1 contract for use in cloud; Tier 3 – classic custom code.</li>
+</ul>
+<h3>SAP BTP ABAP Environment – from zero</h3>
+<ol>
+<li>BTP global account → subaccount (Cloud Foundry env, <b>Free Tier / Trial</b>).</li>
+<li>Entitlements: <b>ABAP environment (standard / free plan)</b> → create <b>space</b> → create <b>ABAP service instance</b> (parameters: admin email, <code>is_development_allowed</code>).</li>
+<li><b>Service key</b> download (JSON) → Eclipse ADT: <b>New ABAP Cloud Project</b> (use Service key / SAML login).</li>
+<li>Create <b>software component</b> (Manage Software Components Fiori app, type Development) → <b>package</b> → ABAP Cloud language version.</li>
+<li>Develop RAP/CDS; <b>transport</b>: <b>Manage Software Components</b> → Pull/Clone from <b>Git</b> (gCTS-based), release transport requests from ADT, import into Test/Prod tenants via <b>Export/Import Collection</b>.</li>
+<li><b>Business user roles</b>: <b>IAM App</b> + <b>Business Catalog</b> + <b>Business Role</b>; assign to user via "Maintain Business Users"; SAP Fiori launchpad for ABAP env.</li>
+<li>Deploy Fiori Elements UI: BAS → <b>Deploy to ABAP repository</b> or <b>HTML5 repository</b>.</li>
+</ol>
+<div class="note tip"><b class="l">Learning environments:</b> BTP Trial (time-limited) / <b>SAP Learning Hub / Free tier</b>, <b>ABAP Cloud Developer Trial Docker (local)</b>, <b>S/4HANA CAL (Cloud Appliance Library)</b>. Details change; SAP developers.sap.com tutorials follow karo.</div>
+</section>
+
+<section class="topic" id="genai" data-lv="a">
+<h2>76. Generative AI &amp; ABAP (Joule, ABAP AI SDK, AI Core) <span class="lv a">ADVANCED</span><span class="tag s4">S/4</span></h2>
+<ul>
+<li><b>Joule for developers</b> (ADT + BAS): code generation (ABAP / CDS / RAP), explain code, unit test generation, ABAP code completion, RAP prompt-to-app (feature set release ke saath badalta hai).</li>
+<li><b>ABAP AI SDK</b> – SAP ka SDK jo ABAP se <b>Generative AI Hub</b> (SAP AI Core) models call karne deta hai. <b>Intelligent Scenario Lifecycle Management (ISLM, tcode/ Fiori app)</b> – AI scenarios register karna, versions, activate.</li>
+<li><b>Pattern</b>: ABAP → BTP <b>Generative AI Hub</b> (orchestration API) → LLM; <b>RAG</b> with <b>HANA Cloud Vector Engine</b> (vector embeddings of documents); response JSON → ABAP.</li>
+<li><b>Use-cases in S/4</b>: invoice text extraction, summarization of notes, email reply draft, classification of tickets, natural-language search over master data.</li>
+<li><b>Caution</b>: data privacy (no PII to external LLM without contract), prompt injection, cost, determinism (validate AI output before posting), audit logs.</li>
+</ul>
+<pre><code>" Pseudocode: call AI via released HTTP API (details depend on ABAP AI SDK version)
+DATA(lo_dest) = cl_http_destination_provider=&gt;create_by_comm_arrangement( comm_scenario = 'ZCS_GENAI' ).
+DATA(lo_cli)  = cl_web_http_client_manager=&gt;create_by_http_destination( lo_dest ).
+DATA(lo_req)  = lo_cli-&gt;get_http_request( ).
+lo_req-&gt;set_text( |{ "messages":[ { "role":"user","content":"Summarize: { lv_text }" } ] }| ).
+lo_req-&gt;set_header_field( i_name = 'Content-Type' i_value = 'application/json' ).
+DATA(lv_answer) = lo_cli-&gt;execute( if_web_http_client=&gt;post )-&gt;get_text( ).</code></pre>
+<div class="note warn"><b class="l">Note:</b> AI features tezi se badalte hain – SAP Help / developers.sap.com release notes se verify karo. Is section ko concept level pe rakho.</div>
+</section>
+
+<section class="topic" id="legacy-adv" data-lv="a">
+<h2>77. Legacy &amp; Advanced Dynamic Topics (LDB, Field Exits, RTTI, Generation) <span class="lv a">ADVANCED</span><span class="tag ecc">ECC</span><span class="tag both">support</span></h2>
+<h3>Logical Database (SLDB)</h3>
+<ul>
+<li>Old reading program ("GET" events) hierarchy of tables: e.g. <b>PNP/PNPCE</b> (HR), <b>BRF</b> (FI-AP vendor), <b>KDF</b> (vendor), <b>DDF</b> (customer), <b>ADA</b>. Selection screen + authorization built in. Create: <b>SE36</b>, view hierarchy; attach to report in attributes (Logical database field).</li>
+<li><code>GET lfa1. GET lfb1. GET bsik.</code> – events fire per record; <code>REJECT</code>, <code>CHECK</code> to skip. Avoid for new dev (performance); known in old reports + HR.</li>
+</ul>
+<h3>Field Exits (obsolete)</h3>
+<ul>
+<li>Domain/ data element level exit: <b>CMOD → Field exit</b> (FM <code>FIELD_EXIT_&lt;dtel&gt;</code>), activate with <code>RSMODPRF</code>; ≥ 7.0 replaced by BAdI / screen validation. Still seen in old systems; <b>not supported in S/4 for new</b> (check simplification list).</li>
+</ul>
+<h3>Dynamic Programming – RTTI &amp; RTTC</h3>
+<pre><code>" RTTI: describe a structure at runtime
+DATA(lo_desc) = CAST cl_abap_structdescr( cl_abap_typedescr=&gt;describe_by_data( ls_any ) ).
+LOOP AT lo_desc-&gt;get_components( ) INTO DATA(ls_comp).
+  WRITE: / ls_comp-name.
+  DATA(lo_t) = lo_desc-&gt;get_component_type( ls_comp-name ).
+ENDLOOP.
+DATA(lt_ddic) = lo_desc-&gt;get_ddic_field_list( ).               " labels, length
+
+" RTTC: build dynamic table
+DATA(lt_comp) = VALUE cl_abap_structdescr=&gt;component_table(
+    ( name = 'MATNR' type = cl_abap_elemdescr=&gt;get_c( 18 ) )
+    ( name = 'QTY'   type = cl_abap_elemdescr=&gt;get_p( p_length = 7 p_decimals = 2 ) ) ).
+DATA(lo_struct) = cl_abap_structdescr=&gt;create( lt_comp ).
+DATA(lo_table)  = cl_abap_tabledescr=&gt;create( lo_struct ).
+DATA lr_t TYPE REF TO data.
+CREATE DATA lr_t TYPE HANDLE lo_table.
+ASSIGN lr_t-&gt;* TO FIELD-SYMBOL(&lt;tab&gt;).
+
+" Dynamic call
+CALL METHOD (lv_class)=&gt;(lv_method) EXPORTING iv = 1 RECEIVING rv = lv_r.
+DATA lo TYPE REF TO object. CREATE OBJECT lo TYPE (lv_class). CALL METHOD lo-&gt;(lv_method).
+PERFORM (lv_form) IN PROGRAM (lv_prog) IF FOUND.
+CALL FUNCTION lv_fm_name EXPORTING ...  " dynamic FM</code></pre>
+<ul>
+<li><b>GENERATE SUBROUTINE POOL</b>: runtime code generation (security risk, local only; not allowed in cloud). <b>INSERT REPORT / READ REPORT</b> (source code access – avoid).</li>
+<li><b>Dynamic where</b>: <code>WHERE (lv_cond)</code>, <b>dynamic SELECT list</b> <code>SELECT (lv_fields) FROM (lv_tab)</code>, <b>dynamic ORDER BY</b>. Protect with <code>cl_abap_dyn_prg=&gt;check_column_name / check_table_name</code>.</li>
+<li><b>Macros &amp; includes</b> reading/generating; <b>Shared Objects (SHMA)</b> area class <code>CL_SHM_AREA</code> inheritance, <b>Persistent classes</b> (obsolete, SE24 → Persistence), <b>Transformations</b> (XSLT / ST).</li>
+<li><b>Other legacy</b>: <b>BSP</b> (Business Server Pages, SE80), <b>ITS / ITSmobile</b>, <b>SAP GUI for HTML (WebGUI)</b>, <b>RFC SDK / NCo / JCo</b> (non-SAP consumers), <b>Control Framework (CFW) <code>cl_gui_cfw=&gt;flush</code></b>, <b>OLE/ABAP2XLSX</b>, <b>GuiXT</b>.</li>
+</ul>
+</section>
+
+<section class="topic" id="solman" data-lv="a">
+<h2>78. Solution Manager, ChaRM, Focused Build &amp; Cloud ALM <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<table><tr><th>Tool</th><th>Use</th></tr>
+<tr><td><b>SAP Solution Manager (SolMan 7.2)</b> – tcode <code>SOLMAN_WORKCENTER</code>, <code>SOLMAN_SETUP</code></td><td>Central ALM: monitoring (system, interface, business process), <b>Incident Management (ITSM, ticketing)</b>, <b>Change Control (ChaRM)</b>, Test Suite, <b>Custom Code Management (CCLM)</b>, <b>Business Process Operations</b>, Technical Administration, EarlyWatch Alert.</td></tr>
+<tr><td><b>ChaRM (Change Request Management)</b></td><td>Request for Change → Change Document (<b>Normal / Urgent / Admin</b>) → assign <b>logical transport</b> → developer works under change ID (transport tasks linked) → <b>Release → Import to QA → Test → Import to PRD</b> with approvals. Tcodes: <code>/n/SMCSM/..</code> / Fiori via WorkCenter; <code>SE09</code> shows "Task linked to Change Doc".</td></tr>
+<tr><td><b>Focused Build</b></td><td>Add-on on SolMan for implementation: Requirements → Work packages → Work items → Change docs, ties to test mgmt and ChaRM; <b>Focused Insights</b> dashboards.</td></tr>
+<tr><td><b>SAP Cloud ALM</b></td><td>Cloud-native ALM for RISE/Cloud: implementation (Project &amp; Task mgmt), operations (monitoring, health), test automation. Successor direction for SolMan (SolMan mainstream till ~2027, extended later – verify).</td></tr>
+<tr><td><b>CCLM / ATC / Code Vulnerability</b></td><td>Custom code lifecycle, where-used across systems (<b>Usage Procedure Logging UPL</b> / <b>SCMON</b>).</td></tr>
+<tr><td><b>Test tools</b></td><td><b>TBOM</b> (technical bill of materials), <b>eCATT</b>, <b>Test Automation Tool</b> (Tosca), <b>Change Impact Analysis (BPCA)</b>.</td></tr></table>
+<ul>
+<li>ABAPer daily: <b>Ticket</b> (ServiceNow/Solman ITSM) → analyse → fix in DEV under Change ID → transport → retest → document RCA. Follow <b>SLA</b> (P1: &lt;1h response…).</li>
+</ul>
+</section>
+
+<section class="topic" id="security-deep" data-lv="a">
+<h2>79. Security Deep Dive: STRUST, SSO, SNC, Secure Coding <span class="lv a">ADVANCED</span><span class="tag both">BOTH</span></h2>
+<table><tr><th>Area</th><th>Detail</th></tr>
+<tr><td><b>STRUST</b> (Trust Manager)</td><td>PSE: <b>SSL client (Anonymous / Standard)</b>, <b>SSL server</b>, <b>SNC</b>, <b>System PSE</b>, <b>WS Security</b>. Import <b>server certificate / root CA</b> in "SSL client (Standard)" to call HTTPS APIs; error "SSL handshake failed / ICM_HTTP_SSL_ERROR" → certificate missing. Renew before expiry (check with <b>STRUSTSSO2</b>).</td></tr>
+<tr><td><b>SSO</b></td><td><b>SAML 2.0</b> (<code>SAML2</code> tcode), <b>Kerberos / SPNEGO</b> (SNC), <b>X.509 client cert</b> (<code>CERTRULE</code>), <b>SAP Logon Tickets</b> (<code>SSO2</code>), <b>Principal propagation</b> (cloud ↔ on-prem), <b>OAuth 2.0</b> (<code>SOAUTH2</code> – client/scopes).</td></tr>
+<tr><td><b>SNC (Secure Network Communication)</b></td><td>Encrypt SAP GUI/RFC traffic (SNC libs e.g. CommonCryptoLib; parameters <code>snc/enable</code>, <code>snc/identity/as</code>); SM59 destination SNC tab.</td></tr>
+<tr><td><b>User &amp; Role</b></td><td>User types: Dialog, System, Communication, Service, Reference. <b>SU01</b>/<b>SU10</b>; <b>SUIM</b> reports; <b>SU25</b>, <b>SU24</b> auth proposals; <b>PFCG</b> derive roles (org-level values); <b>SU53 / ST01 / STAUTHTRACE</b>; <b>SU56</b> (user buffer); <b>critical auth</b> (SAP_ALL, S_DEVELOP debug-replace, S_TABU_DIS '*', S_RFC '*', S_ADMI_FCD) – GRC checks.</td></tr>
+<tr><td><b>Audit</b></td><td><b>SM19 / SM20</b> (Security Audit Log; new: <code>RSAU_CONFIG</code>, <code>RSAU_...</code>), <b>SUIM change docs</b>, <b>STAD</b>, <b>Table logging</b>.</td></tr>
+<tr><td><b>Secure coding checklist</b></td><td>
+ (1) <b>AUTHORITY-CHECK</b> before sensitive ops; (2) dynamic SQL ke liye <b>whitelist</b> (<code>cl_abap_dyn_prg</code>); (3) OS command injection (<code>SXPG_COMMAND_EXECUTE</code> with SM69; avoid <code>CALL 'SYSTEM'</code>); (4) <b>directory traversal</b> – file path validate (<code>FILE_VALIDATE_NAME</code>, logical file names); (5) <b>no hard-coded passwords</b> → SM59/SSF (<code>SSF_KRN_*</code>, secure store <code>SECSTORE</code>); (6) <b>RFC</b> function authorization group (<code>S_RFC</code>) + minimal remote-enabled FMs; (7) <b>XSS</b> – escape output (<code>cl_http_utility=&gt;escape_html</code>, UI5 binding is safe); (8) <b>CSRF token</b>; (9) <b>Production debugging</b> never <code>/h</code> with replace; (10) <b>sensitive data masking</b> in logs / ALV; (11) <b>S_DATASET</b>/<b>S_C_FUNCT</b>; (12) <b>ATC Security checks (CVA)</b>; (13) <b>Read Access Logging (RAL)</b> for personal data. </td></tr>
+<tr><td><b>Data privacy</b></td><td>GDPR: <b>blocking/ deletion (ILM)</b>, <b>Information retrieval (data subject access)</b>, <b>Consent</b>, <b>Field masking (UI Masking / UI Logging – Fiori)</b>, <b>Data Protection Cockpit</b>.</td></tr>
+<tr><td><b>Patching</b></td><td>SAP Security Notes (Patch Day 2nd Tuesday), <b>SNOTE</b> implement corrections, <b>RSECNOTE</b> / EWA.</td></tr></table>
+</section>
+
+<section class="topic" id="exercises" data-lv="b">
+<h2>80. Practice Exercises with Solutions <span class="lv b">PRACTICE</span><span class="tag both">BOTH</span></h2>
+<p>Pehle khud try karo, phir solution dekho.</p>
+<details><summary>Ex 1 (🟢): Number list – even/odd count</summary>
+<p><b>Task:</b> User 1–100 range input de; even aur odd numbers ki count dikhao.</p>
+<pre><code>REPORT zex_evenodd.
+PARAMETERS: p_from TYPE i DEFAULT 1, p_to TYPE i DEFAULT 100.
+START-OF-SELECTION.
+  DATA(lv_even) = 0. DATA(lv_odd) = 0.
+  DO p_to - p_from + 1 TIMES.
+    DATA(lv_n) = p_from + sy-index - 1.
+    IF lv_n MOD 2 = 0. lv_even += 1. ELSE. lv_odd += 1. ENDIF.
+  ENDDO.
+  WRITE: / 'Even:', lv_even, / 'Odd:', lv_odd.</code></pre></details>
+<details><summary>Ex 2 (🟢): Material list (MARA + MAKT) with select-option</summary>
+<pre><code>REPORT zex_mat_list.
+TABLES mara.
+SELECT-OPTIONS so_mat FOR mara-matnr.
+PARAMETERS p_max TYPE i DEFAULT 100.
+START-OF-SELECTION.
+  SELECT m~matnr, m~mtart, t~maktx
+    FROM mara AS m LEFT OUTER JOIN makt AS t ON t~matnr = m~matnr AND t~spras = @sy-langu
+    WHERE m~matnr IN @so_mat
+    ORDER BY m~matnr
+    INTO TABLE @DATA(lt) UP TO @p_max ROWS.
+  IF lt IS INITIAL. MESSAGE 'No data' TYPE 'S' DISPLAY LIKE 'E'. RETURN. ENDIF.
+  cl_salv_table=&gt;factory( IMPORTING r_salv_table = DATA(lo) CHANGING t_table = lt ).
+  lo-&gt;get_functions( )-&gt;set_all( ).
+  lo-&gt;get_columns( )-&gt;set_optimize( ).
+  lo-&gt;display( ).</code></pre></details>
+<details><summary>Ex 3 (🟢): Internal table – group employees by department and total salary</summary>
+<pre><code>TYPES: BEGIN OF ty_e, name TYPE string, dept TYPE string, sal TYPE p LENGTH 8 DECIMALS 2, END OF ty_e.
+DATA lt_e TYPE STANDARD TABLE OF ty_e WITH EMPTY KEY.
+lt_e = VALUE #( ( name = 'A' dept = 'IT' sal = 1000 ) ( name = 'B' dept = 'HR' sal = 800 ) ( name = 'C' dept = 'IT' sal = 1200 ) ).
+LOOP AT lt_e INTO DATA(ls) GROUP BY ls-dept INTO DATA(lv_dept).
+  DATA(lv_tot) = REDUCE ty_e-sal( INIT t = 0 FOR m IN GROUP lv_dept NEXT t = t + m-sal ).
+  WRITE: / lv_dept, lv_tot.
+ENDLOOP.</code></pre></details>
+<details><summary>Ex 4 (🟡): Class – Stack with interface &amp; ABAP Unit</summary>
+<pre><code>INTERFACE lif_stack. METHODS push IMPORTING iv TYPE i. METHODS pop RETURNING VALUE(rv) TYPE i RAISING cx_sy_itab_line_not_found.
+  METHODS size RETURNING VALUE(rv) TYPE i. ENDINTERFACE.
+
+CLASS lcl_stack DEFINITION. PUBLIC SECTION. INTERFACES lif_stack. PRIVATE SECTION. DATA mt TYPE STANDARD TABLE OF i WITH EMPTY KEY. ENDCLASS.
+CLASS lcl_stack IMPLEMENTATION.
+  METHOD lif_stack~push. APPEND iv TO mt. ENDMETHOD.
+  METHOD lif_stack~pop.  rv = mt[ lines( mt ) ]. DELETE mt INDEX lines( mt ). ENDMETHOD.
+  METHOD lif_stack~size. rv = lines( mt ). ENDMETHOD.
+ENDCLASS.
+
+CLASS ltc DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION. METHODS lifo FOR TESTING.
+ENDCLASS.
+CLASS ltc IMPLEMENTATION.
+  METHOD lifo.
+    DATA(lo) = NEW lcl_stack( ). DATA li TYPE REF TO lif_stack. li = lo.
+    li-&gt;push( 1 ). li-&gt;push( 2 ).
+    cl_abap_unit_assert=&gt;assert_equals( act = li-&gt;pop( ) exp = 2 ).
+    cl_abap_unit_assert=&gt;assert_equals( act = li-&gt;size( ) exp = 1 ).
+  ENDMETHOD.
+ENDCLASS.</code></pre></details>
+<details><summary>Ex 5 (🟡): Sales order ALV with hotspot to VA03 (SALV)</summary>
+<pre><code>CLASS lcl DEFINITION. PUBLIC SECTION.
+  CLASS-METHODS on_click FOR EVENT link_click OF cl_salv_events_table IMPORTING row column.
+  CLASS-DATA gt TYPE STANDARD TABLE OF zsso WITH EMPTY KEY. ENDCLASS.
+CLASS lcl IMPLEMENTATION.
+  METHOD on_click.
+    DATA(ls) = gt[ row ].
+    SET PARAMETER ID 'AUN' FIELD ls-vbeln. CALL TRANSACTION 'VA03' AND SKIP FIRST SCREEN.
+  ENDMETHOD.
+ENDCLASS.
+START-OF-SELECTION.
+  SELECT vbeln, erdat, kunnr, netwr FROM vbak UP TO 200 ROWS INTO CORRESPONDING FIELDS OF TABLE @lcl=&gt;gt.
+  cl_salv_table=&gt;factory( IMPORTING r_salv_table = DATA(lo) CHANGING t_table = lcl=&gt;gt ).
+  CAST cl_salv_column_table( lo-&gt;get_columns( )-&gt;get_column( 'VBELN' ) )-&gt;set_cell_type( if_salv_c_cell_type=&gt;hotspot ).
+  SET HANDLER lcl=&gt;on_click FOR lo-&gt;get_event( ).
+  lo-&gt;display( ).</code></pre>
+<p>(<code>zsso</code> = apni structure SE11 mein banao: VBELN, ERDAT, KUNNR, NETWR.)</p></details>
+<details><summary>Ex 6 (🟡): BAPI call – create PO line check &amp; commit pattern</summary>
+<p><b>Task:</b> BAPI_GOODSMVT_CREATE se goods receipt; errors read karo; commit/rollback.</p>
+<pre><code>DATA(ls_head) = VALUE bapi2017_gm_head_01( pstng_date = sy-datum doc_date = sy-datum ).
+DATA(ls_code) = VALUE bapi2017_gm_code( gm_code = '01' ).                " 01 = GR for PO
+DATA lt_item TYPE STANDARD TABLE OF bapi2017_gm_item_create WITH EMPTY KEY.
+lt_item = VALUE #(
+   ( material = 'MAT1' plant = '1000' stge_loc = '0001' move_type = '101' entry_qnt = 5 po_number = '4500000001' po_item = '00010' mvt_ind = 'B' ) ).
+CALL FUNCTION 'BAPI_GOODSMVT_CREATE'
+  EXPORTING goodsmvt_header = ls_head goodsmvt_code = ls_code
+  IMPORTING materialdocument = DATA(lv_doc) matdocumentyear = DATA(lv_year)
+  TABLES goodsmvt_item = lt_item return = DATA(lt_ret).
+IF line_exists( lt_ret[ type = 'E' ] ).
+  CALL FUNCTION 'BAPI_TRANSACTION_ROLLBACK'.
+ELSE.
+  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT' EXPORTING wait = abap_true.
+  WRITE: / 'Material doc', lv_doc, lv_year.
+ENDIF.</code></pre></details>
+<details><summary>Ex 7 (🔴): CDS view + ABAP consumption + AMDP comparison</summary>
+<p><b>Task:</b> Total net value per customer (SD) – CDS version.</p>
+<pre><code>@AccessControl.authorizationCheck: #NOT_REQUIRED
+define view entity ZI_CustSales as select from vbak {
+  key kunnr as Customer,
+  @Semantics.amount.currencyCode: 'Currency'
+  sum( netwr ) as TotalNet,
+  waerk as Currency
+} group by kunnr, waerk
+
+" ABAP
+SELECT * FROM zi_custsales ORDER BY TotalNet DESCENDING INTO TABLE @DATA(lt) UP TO 10 ROWS.</code></pre>
+<p>Compare: Open SQL <code>SELECT kunnr, SUM( netwr ) ... GROUP BY</code> same result, but CDS reusable + annotations + Fiori-ready.</p></details>
+<details><summary>Ex 8 (🔴): RAP managed BO – quick plan</summary>
+<ol><li>SE11/ADT: Z table <code>zbook</code> (key book_uuid, title, author, price, last_changed_at).</li>
+<li>ADT: right click table → <b>Generate ABAP Repository Objects</b> → "ABAP RESTful Application Programming Model: UI Service" → generates CDS, BDEF, class, service def &amp; binding.</li>
+<li>Add validation <code>validatePrice</code> (price &gt; 0), determination <code>setDefaultCurrency</code>, action <code>discount</code>.</li>
+<li>Publish service binding → Preview Fiori Elements → test create/edit/draft.</li>
+<li>Write ABAP Unit test (EML) for validation.</li></ol></details>
+<details><summary>Ex 9 (🔴): Performance case – find &amp; fix</summary>
+<pre><code>" BAD
+LOOP AT lt_vbak INTO ls_vbak.
+  SELECT SINGLE name1 FROM kna1 INTO lv_name WHERE kunnr = ls_vbak-kunnr.
+  SELECT * FROM vbap INTO TABLE lt_vbap WHERE vbeln = ls_vbak-vbeln.
+ENDLOOP.
+" GOOD
+SELECT v~vbeln, v~kunnr, c~name1, p~posnr, p~matnr, p~netwr
+  FROM vbak AS v INNER JOIN vbap AS p ON p~vbeln = v~vbeln
+  LEFT OUTER JOIN kna1 AS c ON c~kunnr = v~kunnr
+  WHERE v~vbeln IN @so_vbeln
+  INTO TABLE @DATA(lt_all).   " one DB round trip</code></pre>
+<p>Measure with <b>ST05</b> before/after (number of executions, total time), document.</p></details>
+</section>
+
+<section class="topic" id="diagrams" data-lv="b">
+<h2>81. Diagrams (Architecture, RAP Layers, IDoc Flow) <span class="lv b">VISUAL</span><span class="tag both">BOTH</span></h2>
+<h3>1) SAP 3-tier architecture</h3>
+<svg viewBox="0 0 640 230" style="max-width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px" role="img" aria-label="3 tier architecture">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0a6ed1"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="13" fill="#1d2433">
+<rect x="10" y="20" width="190" height="190" rx="10" fill="#e8f1fb" stroke="#0a6ed1"/><text x="105" y="42" text-anchor="middle" font-weight="700">Presentation</text>
+<text x="105" y="80" text-anchor="middle">SAP GUI</text><text x="105" y="110" text-anchor="middle">Fiori / Browser</text><text x="105" y="140" text-anchor="middle">Eclipse ADT</text><text x="105" y="170" text-anchor="middle">Web Dynpro</text>
+<rect x="225" y="20" width="190" height="190" rx="10" fill="#e9f8ef" stroke="#1a9b55"/><text x="320" y="42" text-anchor="middle" font-weight="700">Application Server (ABAP)</text>
+<text x="320" y="75" text-anchor="middle">Dispatcher</text><text x="320" y="100" text-anchor="middle">Work Processes</text><text x="320" y="122" text-anchor="middle">DIA · BTC · UPD · ENQ · SPO</text><text x="320" y="150" text-anchor="middle">ICM · Gateway · Message Server</text><text x="320" y="180" text-anchor="middle">ABAP Runtime / Kernel</text>
+<rect x="440" y="20" width="190" height="190" rx="10" fill="#fff3e0" stroke="#d98a00"/><text x="535" y="42" text-anchor="middle" font-weight="700">Database</text>
+<text x="535" y="85" text-anchor="middle">ECC: Oracle/MSSQL/DB2…</text><text x="535" y="115" text-anchor="middle">S/4: SAP HANA only</text><text x="535" y="150" text-anchor="middle">Tables · CDS · Procedures</text>
+<line x1="200" y1="115" x2="223" y2="115" stroke="#0a6ed1" stroke-width="2" marker-end="url(#ar)"/><line x1="415" y1="115" x2="438" y2="115" stroke="#0a6ed1" stroke-width="2" marker-end="url(#ar)"/>
+</g></svg>
+<h3>2) RAP layer stack</h3>
+<svg viewBox="0 0 640 300" style="max-width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px" role="img" aria-label="RAP layers">
+<g font-family="system-ui,sans-serif" font-size="13" fill="#1d2433" text-anchor="middle">
+<rect x="120" y="10" width="400" height="38" rx="8" fill="#e8f1fb" stroke="#0a6ed1"/><text x="320" y="34">Fiori Elements UI / External API consumer</text>
+<rect x="120" y="60" width="400" height="38" rx="8" fill="#e8f1fb" stroke="#0a6ed1"/><text x="320" y="84">Service Binding (OData V2/V4 – UI / Web API)</text>
+<rect x="120" y="110" width="400" height="38" rx="8" fill="#e8f1fb" stroke="#0a6ed1"/><text x="320" y="134">Service Definition</text>
+<rect x="120" y="160" width="195" height="48" rx="8" fill="#e9f8ef" stroke="#1a9b55"/><text x="217" y="182">Projection CDS</text><text x="217" y="199" font-size="11">+ Metadata Extension (UI)</text>
+<rect x="325" y="160" width="195" height="48" rx="8" fill="#e9f8ef" stroke="#1a9b55"/><text x="422" y="182">Projection BDEF</text><text x="422" y="199" font-size="11">(use create/update/actions)</text>
+<rect x="120" y="218" width="195" height="48" rx="8" fill="#fff3e0" stroke="#d98a00"/><text x="217" y="240">Root/Child CDS view entities</text><text x="217" y="257" font-size="11">(data model + associations)</text>
+<rect x="325" y="218" width="195" height="48" rx="8" fill="#fff3e0" stroke="#d98a00"/><text x="422" y="240">Behavior Definition + Pool class</text><text x="422" y="257" font-size="11">determinations · validations · actions</text>
+<rect x="120" y="274" width="400" height="22" rx="6" fill="#f3e8ff" stroke="#7a4dd6"/><text x="320" y="290" font-size="12">DB tables (managed: framework CRUD / unmanaged: your code)</text>
+</g></svg>
+<h3>3) IDoc flow (Outbound → Inbound)</h3>
+<svg viewBox="0 0 700 150" style="max-width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px" role="img" aria-label="IDoc flow">
+<defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0a6ed1"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="12" fill="#1d2433" text-anchor="middle">
+<rect x="10" y="30" width="110" height="80" rx="8" fill="#e8f1fb" stroke="#0a6ed1"/><text x="65" y="55">Application</text><text x="65" y="72">doc (PO/MATMAS)</text><text x="65" y="92">Output / Change ptr</text>
+<rect x="150" y="30" width="110" height="80" rx="8" fill="#e9f8ef" stroke="#1a9b55"/><text x="205" y="55">Master IDoc</text><text x="205" y="72">Partner profile</text><text x="205" y="92">(WE20) · status 01→30</text>
+<rect x="290" y="30" width="110" height="80" rx="8" fill="#fff3e0" stroke="#d98a00"/><text x="345" y="55">Port (WE21)</text><text x="345" y="72">tRFC / File / HTTP</text><text x="345" y="92">status 03</text>
+<rect x="430" y="30" width="110" height="80" rx="8" fill="#f3e8ff" stroke="#7a4dd6"/><text x="485" y="55">Middleware / EDI</text><text x="485" y="72">CPI / PI (optional)</text><text x="485" y="92">mapping</text>
+<rect x="570" y="30" width="120" height="80" rx="8" fill="#e8f1fb" stroke="#0a6ed1"/><text x="630" y="55">Inbound system</text><text x="630" y="72">Process code (WE42)</text><text x="630" y="92">FM → status 53 / 51</text>
+<g stroke="#0a6ed1" stroke-width="2" marker-end="url(#ar2)"><line x1="120" y1="70" x2="148" y2="70"/><line x1="260" y1="70" x2="288" y2="70"/><line x1="400" y1="70" x2="428" y2="70"/><line x1="540" y1="70" x2="568" y2="70"/></g>
+</g></svg>
+</section>
+
+<section class="topic" id="abapdocu" data-lv="b">
+<h2>82. ABAP Keyword Documentation (ABAPDOCU) &amp; Quick Syntax Cheat Sheet <span class="lv b">REFERENCE</span><span class="tag both">BOTH</span></h2>
+<ul>
+<li><b>ABAPDOCU</b> tcode = built-in official <b>ABAP Keyword Documentation</b> + runnable <b>Examples</b> (ABAP Examples → Open SQL, Internal Tables, OO, Strings etc.). Editor mein keyword pe cursor rakho + <b>F1</b> = us statement ka doc. Version-matched (tumhare system ka ABAP release).</li>
+<li><b>Online</b>: help.sap.com → ABAP Keyword Documentation (release select karo). GitHub: <b>SAP-samples/abap-cheat-sheets</b>, <b>SAP/styleguides (Clean ABAP)</b>.</li>
+<li><b>Demo programs</b>: SE38 → <code>DEMO*</code> / <code>ABAPDOCU_*</code>; <code>RSDEMO*</code>; <code>BC4xx</code>, <code>SAPBC*</code> (training model, flight data SFLIGHT; fill via <code>SAPBC_DATA_GENERATOR</code>).</li>
+</ul>
+<h3>Statement quick finder</h3>
+<table><tr><th>Need</th><th>Statement / Tool</th></tr>
+<tr><td>Declare / type</td><td>DATA, TYPES, CONSTANTS, FIELD-SYMBOLS, DATA(), FINAL()</td></tr>
+<tr><td>Assign / compute</td><td>=, +=, CONV, CORRESPONDING, COND, SWITCH</td></tr>
+<tr><td>Loop / branch</td><td>IF, CASE, DO, WHILE, LOOP AT, CHECK, EXIT, CONTINUE, RETURN</td></tr>
+<tr><td>Table ops</td><td>APPEND, INSERT, READ TABLE / tab[ ], MODIFY, DELETE, SORT, COLLECT, LOOP GROUP, lines(), line_exists()</td></tr>
+<tr><td>DB</td><td>SELECT / INSERT / UPDATE / MODIFY / DELETE, COMMIT, ROLLBACK, OPEN CURSOR</td></tr>
+<tr><td>Strings</td><td>CONCATENATE, SPLIT, FIND, REPLACE, CONDENSE, SHIFT, |templates|, strlen(), substring()</td></tr>
+<tr><td>Modularize</td><td>FORM, FUNCTION, METHOD, INCLUDE, CALL FUNCTION</td></tr>
+<tr><td>OO</td><td>CLASS … DEFINITION/IMPLEMENTATION, INTERFACE, NEW, CAST, RAISE EXCEPTION, TRY/CATCH</td></tr>
+<tr><td>Screens</td><td>PARAMETERS, SELECT-OPTIONS, CALL SCREEN, MODULE, LOOP AT SCREEN</td></tr>
+<tr><td>Output</td><td>WRITE, cl_salv_table, cl_demo_output, MESSAGE</td></tr>
+<tr><td>Flow ctrl / system</td><td>SUBMIT, CALL TRANSACTION, SET/GET PARAMETER, EXPORT/IMPORT, WAIT UP TO, COMMIT WORK AND WAIT</td></tr></table>
+</section>
+
 <footer style="text-align:center;color:var(--mut);padding:30px 0;font-size:13px">SAP ABAP A–Z Guide • ECC + S/4HANA • Release details time ke saath badalte hain – hamesha SAP Help Portal / Release notes verify karo.</footer>
 </main>
 
@@ -2801,7 +3931,8 @@ READ ENTITIES OF zr_travel ENTITY travel ALL FIELDS WITH VALUE #( ( TravelUUID =
    'Programs':['Selection screen events & validation','Classical/interactive reports','ALV (SALV + OO + FM)','Dialog programming (table control, tabstrip)','Smartforms/Adobe forms','Debugging, ST22, SLG1'],
    'OOP':['Classes, inheritance, polymorphism','Interfaces, abstract, final','Events, constructors, friends','Class-based exceptions','ABAP Unit & test doubles','Design patterns'],
    'Integration':['User exits, BAdI, Enhancement framework','BDC, LSMW, Migration cockpit','BAPI, RFC (all types)','IDoc/ALE/EDI','SOAP/REST/HTTP/JSON/XML','OData (SEGW) & Gateway','File handling, jobs, email, workflow'],
-   'Advanced':['LUW, update tasks, enqueue','Authorization concept & DCL','Performance tuning (SAT/ST05/SQLM)','CDS views, annotations, DCL, table functions','AMDP / SQLScript','RAP managed/unmanaged/draft + EML','ABAP Cloud & clean core, extensibility types','ECC → S/4 conversion (SCMON, ATC, SPDD/SPAU, simplifications)','Fiori Elements basics & launchpad config','abapGit/ADT/ATC/Clean ABAP']
+   'Advanced':['LUW, update tasks, enqueue','Authorization concept & DCL','Performance tuning (SAT/ST05/SQLM)','CDS views, annotations, DCL, table functions','AMDP / SQLScript','RAP managed/unmanaged/draft + EML','ABAP Cloud & clean core, extensibility types','ECC → S/4 conversion (SCMON, ATC, SPDD/SPAU, simplifications)','Fiori Elements basics & launchpad config','abapGit/ADT/ATC/Clean ABAP'],
+   'Deep Dives (Part 8)':['Web Dynpro ABAP + FPM','BOPF basics','SAPscript / Adobe Forms design','Editable ALV with events','SM30 events & view clusters','NACE output determination','Workflow build (SWDD)','RAP unmanaged + messages','RAP custom entity / events','Testing CDS & RAP (test doubles)','HCM: infotypes, PNP, payroll basics','Module-wise exits/BAPIs','PI/PO/CPI & ABAP proxy','AMC/APC','Cloud Connector, destinations, Event Mesh','BW extractors & routines','Archiving / ILM / data aging','XCO + BTP ABAP environment setup','STRUST/SSO/SNC/secure coding','SolMan / ChaRM / Cloud ALM']
   };
   var chk=JSON.parse(ls('abap_chk')||'{}'),host=document.getElementById('checks'),ch='';
   Object.keys(items).forEach(function(g){
